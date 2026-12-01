@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "items": [
     {
       "category": "지원사업",
@@ -20,16 +20,6 @@
       "reason": "대상은 바이오 생체활성제품 활용 영리기업이며 해외마케팅 지원은 유용하나, 바이오 소재 활용 여부와 기술지원 요건 확인이 필요함",
       "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000127513",
       "added": "2026-10-29"
-    },
-    {
-      "category": "지원사업",
-      "title": "2027년 코리아그랜드세일 참여기업 모집 공고",
-      "org": "문화체육관광부 / 한국방문의해위원회",
-      "deadline": "2026-11-30",
-      "fit": "중",
-      "reason": "뷰티·건강·체험 업종 해당되나 외국인 FIT 대상 상품 제공 여부와 참여 자격 조건 확인이 필요함",
-      "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000127602",
-      "added": "2026-11-03"
     },
     {
       "category": "지원사업",
@@ -140,6 +130,26 @@
       "reason": "K-MEDI 분야에 화장품·천연소재가 포함되고 지역자원 활용 취지가 맞지만, 대구 사업장 요건과 창업 7년 미만 등 자격 확인이 필요함",
       "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128170",
       "added": "2026-11-28"
+    },
+    {
+      "category": "지원사업",
+      "title": "2027년 Central Market HㆍEㆍB 입점 지원 사업 공고",
+      "org": "산업통상부 / 대한무역투자진흥공사",
+      "deadline": "2026-12-31",
+      "fit": "중",
+      "reason": "화장품·생활소비재 대상이라 제품 적합성은 있으나 미국 수출 실적·수출 역량 요건 등 자격 확인이 필요하고, 1인 웰니스 기업의 상담·체험 중심 사업과는 직접 연계가 약함.",
+      "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128212",
+      "added": "2026-12-01"
+    },
+    {
+      "category": "지원사업",
+      "title": "2026년 4차 소상공인 온라인 홍보 지원사업 참여기업 모집 공고",
+      "org": "중소벤처기업부 / 한국중소벤처기업유통원",
+      "deadline": "2026-12-10",
+      "fit": "상",
+      "reason": "1인 소상공인 대상 온라인 홍보·포털 광고 지원으로 웰니스 제품 판매 기업에 직접 부합",
+      "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128188",
+      "added": "2026-12-01"
     }
   ]
 }
