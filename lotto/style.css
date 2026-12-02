@@ -46,3 +46,93 @@ main>.workbench:first-child{margin-top:28px}@media(max-width:660px){main>.workbe
 .head-inner{flex-wrap:nowrap}.brand{flex-shrink:0}.site-head nav{min-width:0}
 @media(max-width:660px){.brand-text{flex-direction:row}.home-go{font-size:11.5px;padding:4px 10px;white-space:nowrap}}
 @media(max-width:360px){.site-head nav{gap:8px}.site-head nav a{font-size:11px}.home-go{font-size:11px;padding:3px 8px}}
+/* 오늘의 행운로또: 일진·사주 입력, 오행 운세, 5조합 (2026-12-02) */
+.fortune,.generator{min-height:0}.fortune-top h1{margin:0}
+#fortune-title.lotto-title{--b:min(50px,calc((100vw - 80px)/8.2))}
+.lead{margin:12px 0 4px;color:var(--muted);font-size:14px}
+.step{margin-top:16px;padding-top:14px;border-top:1px solid var(--edge)}
+.step-head{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:#fff7e2}.step-head b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#3a2a10;font-size:13px}
+.step-head .date-chip{margin:0 0 0 auto;font-weight:600}
+.hint{font-size:12.5px;color:var(--muted);margin:4px 0 8px}
+.day-row{display:flex;gap:12px;align-items:stretch;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.field input,.field select{min-height:44px;border:1px solid #7d6c50;border-radius:10px;background:#3a2e1f;color:var(--ink);padding:6px 10px;font-size:15px;width:100%;color-scheme:dark}
+.field input:focus,.field select:focus{border-color:#ffe49b;outline:none;box-shadow:0 0 0 3px #f2c14e40}
+.iljin{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;line-height:1.3}.iljin small{font-size:12px;color:var(--muted)}.iljin strong{font-size:26px;color:var(--lav);letter-spacing:-.02em}.iljin span{font-size:12px;color:#f3e7c6}
+.cal{border:0;padding:0;margin:0 0 8px;display:flex;gap:7px;flex-wrap:wrap}.cal label{position:relative;cursor:pointer}.cal input{position:absolute;opacity:0;width:1px;height:1px}
+.cal label span{display:grid;place-items:center;min-height:36px;padding:4px 14px;border:1px solid #5d523f;border-radius:99px;font-size:13px;font-weight:700;color:#f2ebd8}
+.cal input:checked+span{background:#584730;border-color:#ffe49b;color:#fffdf6}.cal input:focus-visible+span{outline:3px solid #f8dc8e;outline-offset:3px}.cal input:disabled+span{opacity:.45;cursor:not-allowed}
+.cal .leap input:checked+span{background:#6b4a2a}
+.birth-row{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.9fr;gap:7px}
+.remember{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:13px;color:#f2ebd8;cursor:pointer}.remember input{width:18px;height:18px;accent-color:var(--accent)}.remember small{color:var(--muted)}
+.saju{margin-top:10px;padding:10px 12px;border-radius:10px;background:#342a1e;border:1px dashed #7d6f57;font-size:13.5px;color:var(--muted)}.saju.ok{border-style:solid;border-color:#a88c55;color:#fff6dd;background:#3d311f}.saju b{color:var(--lav)}.saju small{color:var(--muted)}
+#go{margin-top:16px}#form-msg:empty{display:none}
+.reading{margin-top:12px;display:grid;gap:10px}
+.reading-main{padding:14px;border-radius:12px;background:linear-gradient(140deg,#4a3a24,#352a1c);border:1px solid #8a7450}.reading-main h3{font-size:21px;margin:6px 0;color:#fffaf0}.reading-main p{font-size:14px;color:#f3e9cf}
+.reading-card{padding:10px 14px;border-left:3px solid var(--accent);background:#30271b;border-radius:0 10px 10px 0}.reading-card b{display:block;margin:3px 0;color:#fff6dd;font-size:15px}.reading-card p{font-size:13px;color:var(--muted)}
+.lucky{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}.lucky div{padding:8px 10px;border:1px solid #5d523f;border-radius:10px;background:#2f2619}.lucky dt{font-size:11px;color:var(--muted)}.lucky dd{margin:2px 0 0;font-size:14px;font-weight:800;color:#fff6dd;display:flex;align-items:center;gap:6px;line-height:1.35}.lucky dd i{width:12px;height:12px;border-radius:50%;flex-shrink:0}.lucky a{color:var(--lav)}
+.numbers-head{margin-top:18px;padding-top:14px;border-top:1px solid var(--edge)}
+.generator .output{margin-top:10px;border-top:0;padding-top:0}
+.result-row .row-label{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#4b3c27;color:var(--lav);font-size:12px}
+.ball[data-anchor]{outline:2.5px solid var(--accent);outline-offset:2px}
+@media(max-width:980px){.birth-row{grid-template-columns:repeat(3,minmax(0,1fr))}.birth-row .wide{grid-column:1/-1}.lucky{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.iljin{align-items:flex-start;text-align:left}.day-row .field{flex:1 1 160px}.iljin strong{font-size:22px}.reading-main h3{font-size:19px}}
+.site-head nav a{white-space:nowrap}
+.numbers-head{flex-wrap:wrap;white-space:nowrap}.numbers-head .date-chip{white-space:nowrap}
+.result-row .row-label{flex-shrink:0}
+@media(max-width:420px){.numbers-head .date-chip{margin-left:0;flex-basis:auto}.result-row>summary{gap:6px}}
+
+/* ── 홈페이지와 같은 색: 베이지 바탕 + 남색 칸 + 금색 (2026-12-02) ── */
+:root{color-scheme:light;--bg:#F5EEE3;--panel:#1D2147;--edge:#3A4078;--ink:#FFFCF7;--muted:#C9C3DA;--lav:#F3E2B3;--accent:#D6B66F}
+body{background:radial-gradient(ellipse at 50% 0%,#FFF8EC 0,transparent 620px),#F5EEE3;color:#24212C}
+.skip{background:#1D2147;color:#fff}
+.site-head{border-bottom:1px solid #E3D7C3;background:#FFFCF7cc}
+.site-head nav a{color:#4A4560}.site-head nav a:hover{color:#1D2147}
+.game-chip{border-color:#D6C7A6;color:#1D2147}.game-chip i{background:#A9843F}
+.fortune,.generator{border-color:#2B3062;color:#FFFCF7;box-shadow:0 18px 40px rgba(29,33,71,.18)}
+.fortune{background:linear-gradient(155deg,#2B3062,#1D2147 70%)}.generator{background:#1D2147}
+.section-kicker,.eyebrow{color:#E7D4A4}.section-kicker span{color:#D6B66F}
+.date-chip{border-color:#4A5090;color:#ECE6F4}
+.field input,.field select{background:#262B5C;border-color:#4A5090;color:#FFFCF7}
+.field input:focus,.field select:focus{border-color:#D6B66F;box-shadow:0 0 0 3px #D6B66F40}
+.field select option{background:#FFFCF7;color:#24212C}
+.cal label span{border-color:#4A5090;color:#ECE6F4}.cal input:checked+span{background:#3A4182;border-color:#D6B66F;color:#fff}.cal .leap input:checked+span{background:#5A4C2E}
+.saju{background:#262B5C;border-color:#4A5090}.saju.ok{background:#2B3062;border-color:#D6B66F}
+.primary{background:linear-gradient(135deg,#F6DC93,#D6B66F);color:#1D2147}.primary:hover{background:#F3E2B3}
+.tarot{border-color:#8E7A4E;background:repeating-linear-gradient(142deg,transparent 0 6px,#D6B66F12 6px 7px),radial-gradient(ellipse at top,#3D4692,#232859 78%);color:#FFFCF7}
+.tarot:hover:not(:disabled){background-color:#3D4692;border-color:#F3E2B3}.tarot[data-picked]{background:#4A529C;border-color:#F3E2B3}
+#shuffle{background:#2B3062;border-color:#6A70B0;color:#fff}#shuffle:hover{background:#3A4182}
+.reading-main{background:linear-gradient(140deg,#343C84,#262B5C);border-color:#5A62A8}.reading-card{background:#242A5A;border-left-color:#D6B66F}
+.lucky div{background:#242A5A;border-color:#4A5090}
+.empty-result span{background:#262B5C;border-color:#5A62A8}
+.result-row{background:#262B5C;border-color:#3F4580}.result-row .row-label{background:#3A4182;color:#F3E2B3}
+.result-actions button{background:#2B3062;border-color:#5A62A8}.result-actions button:hover{background:#3A4182}
+.real-odds{background:#262B5C;border-color:#4A5090}.real-odds dl div{border-left-color:#5A62A8}.real-odds dd{color:#F3E2B3}
+textarea{background:#262B5C;border-color:#5A62A8}
+.sum-chart path{fill:#5A62A8;stroke:#D6B66F}
+.science{background:#FFFCF7;border-color:#E3D7C3}.science h2,.guide h2{color:#1D2147}.science p,.guide p{color:#5E5868}.science p strong,.guide p strong{color:#1D2147}
+.science .section-kicker,.guide .section-kicker{color:#A9843F}.science .section-kicker span,.guide .section-kicker span{color:#A9843F}
+.science-data>div{border-left-color:#D6C7A6}.science-data strong{color:#1D2147}.science-data span{color:#6B6472}.source{color:#4A4560}
+summary{color:#24212C}summary::marker{color:#A9843F}.guide details,.saved>details{border-color:#E3D7C3}
+.pill{border-color:#D6C7A6;color:#1D2147}.saved #saved-list>p,.saved-item header span{color:#6B6472}.saved-item{border-top-color:#E3D7C3;color:#24212C}
+.saved-item button{background:#1D2147;border-color:#1D2147;color:#fff}.saved-item button:hover{background:#2B3062}.saved .action-msg{color:#6B6472}
+.site-foot{border-top-color:#E3D7C3;color:#6B6472}.site-foot p strong{color:#1D2147}.site-foot a{color:#1D2147}
+:focus-visible{outline-color:#A9843F}
+
+/* ── 휴대폰: 제목·이름표가 두 줄로 나뉘지 않게 글자 크기 맞춤 ── */
+.step-head,.reading-main h3,.reading-card b,.lucky dt,.lucky dd,.iljin span,.cal label span,.field>span,#deck-help,.hint,.science h2,.guide summary,.saved summary,.remember span,.section-kicker{white-space:nowrap}
+.lucky dd,.lucky dt{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:660px){
+  .lead{font-size:min(14px,3.55vw)}
+  .hint,#deck-help{font-size:min(13px,3.4vw)}
+  .remember span{font-size:min(13px,3.3vw)}
+  .step-head{font-size:min(16px,4.2vw)}
+  .reading-main h3{font-size:min(21px,5.2vw)}
+  .reading-card b{font-size:min(15px,3.9vw)}
+  .reading-main p,.reading-card p{font-size:min(14px,3.6vw)}
+  .lucky dd{font-size:min(14px,3.5vw)}.lucky dt{font-size:min(11px,2.9vw)}
+  .science h2{font-size:min(19px,4.8vw)}
+  .guide summary,.saved summary{font-size:min(14px,3.55vw)}
+  .section-kicker{font-size:min(13px,3.3vw)}
+  .site-foot p span{display:block;font-size:min(12px,3vw)}
+}

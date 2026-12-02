@@ -106,6 +106,7 @@ const fortunes = [
 ];
 
 const readings = fortunes.flatMap((topicReadings, topic) => topicReadings.map(([heading, line]) => ({ topic, heading, line })));
+export const READINGS = readings;
 export function dealFortuneCards() {
   const anchors = sample(numbers, 3);
   return sample(readings, 3).map((reading, slot) => ({ ...reading, anchor: anchors[slot] }));
