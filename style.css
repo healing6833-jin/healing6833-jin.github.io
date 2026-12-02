@@ -672,7 +672,7 @@ textarea{ resize:vertical; }
 .book-foot{ display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px dashed var(--border); }
 .book-foot span{ font-size:14px; font-weight:700; color:var(--gold); }
 .book-foot small{ font-size:12px; color:var(--muted); }
-.books-more{ text-align:center; margin:32px 0 0; }
+.books-more{ text-align:center; margin:32px 0 0; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
 .book-detail{ display:grid; grid-template-columns:240px 1fr; gap:32px; align-items:start; }
 .book-detail-cover{ width:100%; border-radius:6px; box-shadow:var(--shadow-lg); }
 .book-detail h3{ font-size:24px; margin:10px 0 4px; }
