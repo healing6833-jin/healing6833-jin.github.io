@@ -31,6 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero-photo.jpg" media="(min-width: 721px)">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="member.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -65,6 +66,7 @@
       <a href="#books">저서</a>
       <a href="#lucky">행운번호</a>
       <a href="#faq">FAQ</a>
+      <a class="nav-member" href="/login.html" data-member-link>로그인</a>
       <a class="nav-cta" href="#contact">예약 문의</a>
     </nav>
     <label class="lang notranslate" translate="no">
@@ -499,7 +501,7 @@
       <p>상호 국제실용아로마테라피학회 · 브랜드 훼이맵FateMap · 대표 조영진</p>
       <p>사업자등록번호 289-41-01075 · 통신판매업신고 2023-대구북구-1264</p>
       <p>전화 <span data-config="phone"></span> · 이메일 <span data-config="email"></span></p>
-      <p><button type="button" class="link" data-open="privacy">개인정보처리방침</button></p>
+      <p><a href="/privacy.html"><b>개인정보 처리방침</b></a> · <a href="/terms.html">이용약관</a> · <button type="button" class="link" data-open="privacy">문의 개인정보 안내</button></p>
       <p class="copy">© <span id="year"></span> FateMap. All rights reserved.</p>
     </div>
   </div>
@@ -548,9 +550,24 @@
   <div id="book-modal-body"></div>
 </dialog>
 
+<!-- 비회원이 '내 기록에 저장'을 눌렀을 때 -->
+<dialog class="modal modal-save" id="save-modal" aria-labelledby="save-title">
+  <button class="modal-close" type="button" data-close aria-label="닫기">×</button>
+  <img src="img/logo-sm.png" alt="" width="48" height="48">
+  <h3 id="save-title">로그인하고 결과를 저장하세요</h3>
+  <p>카카오나 Google로 3초 만에 시작할 수 있어요.<br>로그인하면 방금 본 결과가 바로 저장되고,<br>이 화면으로 다시 돌아와요.</p>
+  <div class="acts">
+    <button class="btn btn-gold" type="button" id="save-login">로그인하고 저장하기</button>
+    <button class="btn btn-line" type="button" data-close>괜찮아요, 계속 둘러볼게요</button>
+  </div>
+</dialog>
+
 <a class="to-top" id="to-top" href="#top" aria-label="맨 위로">↑</a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" defer></script>
+<script src="auth-config.js" defer></script>
+<script src="auth.js" defer></script>
 <script src="app.js" defer></script>
 <script src="lang.js" defer></script>
 </body>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로그인 · 훼이맵FateMap</title>
+<meta name="description" content="카카오 또는 Google 계정으로 훼이맵에 로그인하고 나만의 향기 기록을 저장하세요.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/logo-sm.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600;700&family=Roboto:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="member.css">
+</head>
+<body class="m-page">
+
+<header class="m-top">
+  <a class="brand" href="/"><img src="img/logo-sm.png" alt="" width="32" height="32">훼이맵<em>FateMap</em></a>
+  <a class="back" href="/">← 홈으로</a>
+</header>
+
+<main class="login-wrap">
+  <div class="login-card">
+    <p class="my-loading" id="loading" style="padding:40px 0">확인하는 중…</p>
+
+    <!-- 1) 로그인 -->
+    <section id="step-login" hidden>
+      <img class="login-logo" src="card-logo.png" alt="훼이맵FateMap 로고" width="76" height="76">
+      <h1 class="login-name">훼이맵<em>FateMap</em></h1>
+      <p class="login-lead">나만의 향기 여정을 시작하세요</p>
+      <p class="login-sub">향기카드와 진단 결과를 저장하고<br>언제든 다시 꺼내 볼 수 있어요.</p>
+      <div class="login-msg" id="login-msg" role="alert" hidden></div>
+      <div class="login-btns">
+        <button class="btn-kakao-login" type="button" data-provider="kakao">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.5 2 10.82c0 2.8 1.86 5.25 4.66 6.63l-.95 3.48c-.08.3.26.54.52.37l4.13-2.74c.54.08 1.08.11 1.64.11 5.52 0 10-3.5 10-7.85S17.52 3 12 3z"/></svg>
+          카카오로 시작하기
+        </button>
+        <button class="btn-google-login" type="button" data-provider="google">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Google로 시작하기
+        </button>
+      </div>
+      <div class="login-or">또는</div>
+      <a class="login-free" href="/#experience">로그인 없이 무료 체험하기<small>향기카드 · 4원소 자가진단 · 별자리 향 찾기 · 20가지 향 정보</small></a>
+      <p class="login-legal">처음 로그인하면 자동으로 회원가입돼요.<br>
+        <a href="/terms.html">이용약관</a> · <a href="/privacy.html"><b>개인정보 처리방침</b></a></p>
+    </section>
+
+    <!-- 2) 처음 가입한 회원: 약관 동의 -->
+    <section class="consent" id="step-consent" hidden>
+      <h2>환영합니다, <span id="c-name">회원</span>님</h2>
+      <p>훼이맵 회원 서비스를 이용하려면<br>아래 내용에 동의해 주세요.</p>
+      <div class="consent-box">
+        <label class="consent-row consent-all"><input type="checkbox" id="c-all"> 모두 동의합니다</label>
+        <label class="consent-row"><input type="checkbox" class="c-req" id="c-terms"> [필수] 이용약관 동의 <a href="/terms.html" target="_blank" rel="noopener">보기</a></label>
+        <label class="consent-row"><input type="checkbox" class="c-req" id="c-privacy"> [필수] 개인정보 수집·이용 동의 <a href="/privacy.html" target="_blank" rel="noopener">보기</a></label>
+      </div>
+      <div class="login-msg err" id="consent-msg" role="alert" hidden style="margin-top:14px"></div>
+      <div class="consent-acts">
+        <button class="btn btn-gold" type="button" id="c-ok" disabled>동의하고 시작하기</button>
+        <button class="linkbtn" type="button" id="c-no">동의하지 않음 (가입 취소)</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="auth-config.js"></script>
+<script src="auth.js"></script>
+<script>
+(async function(){
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const params = new URLSearchParams(location.search);
+  const hashParams = new URLSearchParams(location.hash.slice(1));
+  const next = FM.safeNext(params.get('next') || '/');
+  const show = id => { ['#loading', '#step-login', '#step-consent'].forEach(s => $(s).hidden = s !== id); };
+  function msg(text, kind = 'err'){ const m = $('#login-msg'); m.textContent = text; m.className = 'login-msg ' + kind; m.hidden = !text; }
+
+  // 로그인 실패·취소로 돌아온 경우 안내
+  const err = params.get('error') || hashParams.get('error');
+  const errDesc = params.get('error_description') || hashParams.get('error_description') || '';
+  function errorText(){
+    if (err === 'access_denied') return '로그인이 취소되었어요. 다시 시도하시려면 아래 버튼을 눌러 주세요.';
+    if (/email/i.test(errDesc)) return '계정 정보를 받아오지 못했어요. 다른 방법으로 로그인하거나 잠시 후 다시 시도해 주세요.';
+    return '로그인 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요. 계속되면 문의해 주세요.';
+  }
+
+  if (!FM.ok){ show('#step-login'); msg('로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); return; }
+
+  try { await FM.ready; } catch (_) {}
+  const session = await FM.getSession();
+
+  if (!session){
+    show('#step-login');
+    if (err) msg(errorText());
+    else if (params.get('reason') === 'save') msg('로그인하면 방금 본 결과가 내 기록에 저장돼요.', 'info');
+    else if (params.get('reason') === 'bye') msg('회원 탈퇴가 완료되었어요. 그동안 이용해 주셔서 감사합니다.', 'info');
+    else if (params.get('reason') === 'logout') msg('로그아웃되었어요.', 'info');
+    document.querySelectorAll('[data-provider]').forEach(b => b.addEventListener('click', async () => {
+      document.querySelectorAll('[data-provider]').forEach(x => x.disabled = true);
+      msg('');
+      const name = b.dataset.provider === 'kakao' ? '카카오' : 'Google';
+      try {
+        // Supabase에서 해당 로그인이 켜져 있는지 먼저 확인 (꺼져 있으면 영문 오류 화면 대신 안내)
+        const r = await fetch(FM_AUTH_CONFIG.url + '/auth/v1/settings', { headers: { apikey: FM_AUTH_CONFIG.key } });
+        const st = await r.json();
+        if (st.external && st.external[b.dataset.provider] === false){
+          document.querySelectorAll('[data-provider]').forEach(x => x.disabled = false);
+          return msg(`${name} 로그인은 준비 중이에요. 조금만 기다려 주세요.`, 'info');
+        }
+      } catch (_) {}
+      try { await FM.signIn(b.dataset.provider, next); }
+      catch (e){
+        document.querySelectorAll('[data-provider]').forEach(x => x.disabled = false);
+        msg('로그인 창을 열지 못했어요. 잠시 후 다시 시도해 주세요.');
+      }
+    }));
+    // 주소창에 남은 오류 표시 정리
+    if (err) history.replaceState(null, '', location.pathname + '?next=' + encodeURIComponent(next));
+    return;
+  }
+
+  // 로그인 상태: 동의 여부 확인
+  const profile = await FM.getProfile();
+  if (FM.hasConsent(profile)){ location.replace(next); return; }
+
+  show('#step-consent');
+  $('#c-name').textContent = (profile && profile.nickname) || '회원';
+  const reqs = [...document.querySelectorAll('.c-req')];
+  const sync = () => { $('#c-ok').disabled = !reqs.every(c => c.checked); $('#c-all').checked = reqs.every(c => c.checked); };
+  reqs.forEach(c => c.addEventListener('change', sync));
+  $('#c-all').addEventListener('change', e => { reqs.forEach(c => c.checked = e.target.checked); sync(); });
+
+  $('#c-ok').addEventListener('click', async () => {
+    $('#c-ok').disabled = true;
+    const now = new Date().toISOString();
+    const { error } = await FM.sb.from('profiles')
+      .update({ agreed_terms_at: now, agreed_privacy_at: now }).eq('id', session.user.id);
+    if (error){ const m = $('#consent-msg'); m.textContent = '저장하지 못했어요. 다시 시도해 주세요.'; m.hidden = false; sync(); return; }
+    location.replace(next);
+  });
+
+  let noArmed = false;
+  $('#c-no').addEventListener('click', async () => {
+    const m = $('#consent-msg');
+    if (!noArmed){
+      noArmed = true;
+      m.textContent = '동의하지 않으면 가입이 취소되고, 방금 받은 계정 정보(닉네임·프로필 사진)는 바로 삭제돼요. 한 번 더 누르면 취소됩니다.';
+      m.hidden = false; $('#c-no').textContent = '가입 취소 확인';
+      return;
+    }
+    $('#c-no').disabled = true;
+    const { error } = await FM.sb.rpc('delete_my_account');
+    await FM.signOut();
+    location.replace(error ? '/' : '/login.html?reason=bye');
+  });
+})();
+</script>
+</body>
+</html>

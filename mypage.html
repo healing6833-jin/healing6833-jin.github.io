@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마이페이지 · 훼이맵FateMap</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/logo-sm.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="member.css">
+</head>
+<body class="m-page">
+
+<header class="m-top">
+  <a class="brand" href="/"><img src="img/logo-sm.png" alt="" width="32" height="32">훼이맵<em>FateMap</em></a>
+  <a class="back" href="/#experience">무료 체험하러 가기 →</a>
+</header>
+
+<p class="my-loading" id="loading">회원 정보를 확인하는 중…</p>
+
+<div class="my-wrap" id="app" hidden>
+  <aside class="my-side">
+    <div class="my-who"><span id="who-pic"></span><div><b id="who-name">회원</b><small id="who-since"></small></div></div>
+    <nav class="my-menu" aria-label="마이페이지 메뉴">
+      <a href="#profile"><span class="num">1</span>나의 프로필</a>
+      <a href="#cards"><span class="num">2</span>나의 향기카드</a>
+      <a href="#assess"><span class="num">3</span>향기 성향 진단 결과</a>
+      <a href="#reports"><span class="num">4</span>나의 향기 리포트</a>
+      <a href="#recommend"><span class="num">5</span>맞춤 에센셜오일 추천</a>
+      <a href="#bookings"><span class="num">6</span>상담 신청·예약 내역</a>
+      <a href="#classes"><span class="num">7</span>클래스 참여 기록</a>
+      <a href="#account"><span class="num">8</span>회원정보 관리</a>
+      <button type="button" id="logout"><span class="num">9</span>로그아웃</button>
+    </nav>
+  </aside>
+
+  <main class="my-main">
+    <section class="my-sec" id="profile">
+      <h2><small>01</small>나의 프로필</h2>
+      <dl class="my-dl" id="profile-dl"></dl>
+    </section>
+
+    <section class="my-sec" id="cards">
+      <h2><small>02</small>나의 향기카드</h2>
+      <div id="cards-body"></div>
+    </section>
+
+    <section class="my-sec" id="assess">
+      <h2><small>03</small>향기 성향 진단 결과</h2>
+      <div id="assess-body"></div>
+    </section>
+
+    <section class="my-sec" id="reports">
+      <h2><small>04</small>나의 향기 리포트</h2>
+      <div id="reports-body"></div>
+    </section>
+
+    <section class="my-sec" id="recommend">
+      <h2><small>05</small>맞춤 에센셜오일 추천</h2>
+      <div id="recommend-body"></div>
+    </section>
+
+    <section class="my-sec" id="bookings">
+      <h2><small>06</small>상담 신청·예약 내역</h2>
+      <div id="bookings-body"></div>
+    </section>
+
+    <section class="my-sec" id="classes">
+      <h2><small>07</small>클래스 참여 기록 <span class="my-soon">준비 중</span></h2>
+      <div class="my-empty">클래스 참여 기록은 준비 중이에요.<br>참여하신 클래스는 상담 시 말씀해 주시면 확인해 드려요.</div>
+    </section>
+
+    <section class="my-sec" id="account">
+      <h2><small>08</small>회원정보 관리</h2>
+      <form class="my-form" id="nick-form">
+        <label>닉네임 <input id="nick" maxlength="40" required></label>
+        <div class="my-row"><button class="btn btn-dark btn-sm" type="submit">닉네임 저장</button><span id="nick-msg" class="fine" role="status"></span></div>
+      </form>
+
+      <h3 style="margin:28px 0 8px;font-size:16px">연결된 로그인 방법</h3>
+      <p class="fine" style="margin:0 0 12px">다른 계정을 연결하면 카카오·Google 어느 쪽으로 로그인해도 같은 기록을 볼 수 있어요. 이메일이 같아도 자동으로 합쳐지지 않으며, 이 화면에서 본인이 직접 연결할 때만 연결돼요.</p>
+      <div class="my-list" id="ids"></div>
+
+      <h3 style="margin:28px 0 8px;font-size:16px">동의 내역</h3>
+      <dl class="my-dl" id="consent-dl"></dl>
+
+      <div class="my-danger">
+        <h3>회원 탈퇴</h3>
+        <p>탈퇴하면 프로필, 저장한 향기카드·진단 결과·리포트·상담 내역 연결이 <b>바로 삭제되며 되돌릴 수 없어요.</b> (상담 신청서 원본은 개인정보 처리방침에 따라 상담 종료 후 1년 이내 파기)</p>
+        <div class="my-form">
+          <label>확인을 위해 <b>탈퇴</b>라고 입력해 주세요 <input id="bye-word" autocomplete="off"></label>
+          <div class="my-row"><button class="btn btn-danger btn-sm" type="button" id="bye" disabled>회원 탈퇴</button><span id="bye-msg" class="fine" role="status"></span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="auth-config.js"></script>
+<script src="auth.js"></script>
+<script>
+(async function(){
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+  const pad = n => String(n).padStart(2, '0');
+  const thumb = n => `/img/card-${pad(n)}-s.webp`;
+  const day = t => new Date(t).toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric' });
+  const dayTime = t => new Date(t).toLocaleString('ko-KR', { year:'numeric', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+  const goLogin = () => location.replace(FM.loginUrl('/mypage.html' + location.hash));
+
+  if (!FM.ok){ $('#loading').textContent = '회원 기능을 불러오지 못했어요. 새로고침해 주세요.'; return; }
+  await FM.ready;
+  // 서버에서 다시 확인한 로그인 정보만 믿음 (로그인 안 했으면 로그인 화면으로)
+  const user = await FM.getUser();
+  if (!user) return goLogin();
+  const profile = await FM.getProfile();
+  if (!FM.hasConsent(profile)) return goLogin();   // 약관 동의 전이면 동의 화면으로
+  const sb = FM.sb;
+
+  $('#loading').hidden = true; $('#app').hidden = false;
+  const PROVIDER = { kakao:'카카오', google:'Google', email:'이메일' };
+
+  /* 1. 프로필 */
+  function renderProfile(p){
+    $('#who-name').textContent = p.nickname || '회원';
+    $('#who-since').textContent = day(p.created_at) + ' 가입';
+    $('#who-pic').outerHTML = p.avatar_url
+      ? `<img id="who-pic" src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer">`
+      : `<span id="who-pic" class="ph">🌿</span>`;
+    const ways = (user.identities || []).map(i => PROVIDER[i.provider] || i.provider).join(', ');
+    $('#profile-dl').innerHTML = `
+      <dt>닉네임</dt><dd>${esc(p.nickname || '-')}</dd>
+      <dt>이메일</dt><dd>${esc(p.email || '수집하지 않음')}</dd>
+      <dt>로그인 방법</dt><dd>${esc(ways || '-')}</dd>
+      <dt>가입일</dt><dd>${day(p.created_at)}</dd>`;
+    $('#nick').value = p.nickname || '';
+  }
+  renderProfile(profile);
+
+  /* 2·3·5. 저장 기록 */
+  async function loadRecords(){
+    const [cardsR, assessR] = await Promise.all([
+      sb.from('aroma_card_history').select('*').order('selected_at', { ascending:false }).limit(100),
+      sb.from('aroma_assessments').select('*').order('created_at', { ascending:false }).limit(100),
+    ]);
+    const cards = cardsR.data || [], assess = assessR.data || [];
+
+    $('#cards-body').innerHTML = cards.length ? `
+      <p class="fine" style="margin:0 0 14px">저장한 카드 ${cards.length}장 · 최근 저장한 순서</p>
+      <div class="my-cards">${cards.map(c => `
+        <div class="my-card">
+          <a href="/?card=${c.card_id}"><img src="${thumb(c.card_id)}" alt="${esc(c.card_name)} 카드" loading="lazy"></a>
+          <b>${esc(c.card_name)}</b><small>${day(c.selected_at)}</small>
+          <button class="my-del" type="button" data-del="aroma_card_history" data-id="${c.id}" aria-label="${esc(c.card_name)} 기록 삭제">×</button>
+        </div>`).join('')}</div>`
+      : `<div class="my-empty">아직 저장한 향기카드가 없어요.<br><a href="/#experience">향기카드 뽑으러 가기 →</a><br><small>카드 결과 화면의 ‘내 기록에 저장’을 누르면 여기에 모여요.</small></div>`;
+
+    $('#assess-body').innerHTML = assess.length ? `<div class="my-list">${assess.map(assessHTML).join('')}</div>`
+      : `<div class="my-empty">아직 저장한 진단 결과가 없어요.<br><a href="/?tab=scent#experience">나의 향기 찾기</a> · <a href="/?tab=element#experience">4원소 자가진단</a> 결과에서 ‘내 기록에 저장’을 눌러 주세요.</div>`;
+
+    renderRecommend(assess);
+  }
+  function assessHTML(a){
+    const d = a.result_data || {};
+    let title = '', body = '', img = '';
+    if (a.assessment_type === 'scent'){
+      title = '나의 향기 찾기'; img = d.signature ? thumb(d.signature.n) : '';
+      body = `<span class="badge" style="background:${esc(d.typeColor || '#A9843F')}">${esc(d.type || '')}</span>
+        시그니처 향 <b>${esc(d.signature?.oil || '')}</b><br><span class="meta">함께 섞으면 좋은 향: ${esc((d.partners || []).map(p => p.oil).join(', '))}</span>`;
+    } else if (a.assessment_type === 'element'){
+      title = '4원소 자가진단'; img = d.cards?.[0] ? thumb(d.cards[0].n) : '';
+      body = `지금 가장 강한 기운 <b>${esc(d.top || '')}</b> · 채우면 좋은 기운 <b>${esc(d.low || '')}</b>
+        <br><span class="meta">추천 카드: ${esc((d.cards || []).map(c => c.oil).join(', '))}</span>`;
+    } else {
+      title = a.assessment_type; body = '';
+    }
+    return `<div class="my-item">${img ? `<img src="${img}" alt="" loading="lazy">` : ''}
+      <div class="body"><b>${esc(title)}</b> <span class="meta">· ${dayTime(a.created_at)}</span><br>${body}</div>
+      <button class="my-del" type="button" data-del="aroma_assessments" data-id="${a.id}" aria-label="이 진단 결과 삭제">×</button></div>`;
+  }
+  function renderRecommend(assess){
+    const scent = assess.find(a => a.assessment_type === 'scent');
+    const el = assess.find(a => a.assessment_type === 'element');
+    if (!scent && !el){
+      $('#recommend-body').innerHTML = `<div class="my-empty">저장된 진단 결과가 있으면 그 결과를 바탕으로 추천 오일을 모아 보여 드려요.<br><a href="/?tab=scent#experience">8문항 나의 향기 찾기 하러 가기 →</a></div>`;
+      return;
+    }
+    let h = '<p class="fine" style="margin:0 0 14px">가장 최근에 저장한 진단 결과를 바탕으로 한 추천이에요. 전문가의 1:1 맞춤 추천은 상담에서 받아 보실 수 있어요.</p><div class="my-list">';
+    if (scent){
+      const d = scent.result_data;
+      h += `<div class="my-item"><img src="${thumb(d.signature.n)}" alt="" loading="lazy"><div class="body"><b>시그니처 블렌딩</b> <span class="meta">· ${day(scent.created_at)} 나의 향기 찾기</span><br>
+        ${(d.recipe || []).map(r => `${esc(r.oil)} ${r.drops}방울`).join(' + ')} <span class="meta">(캐리어오일 10ml 롤온 기준)</span></div></div>`;
+    }
+    if (el){
+      const d = el.result_data;
+      h += `<div class="my-item">${d.cards?.[0] ? `<img src="${thumb(d.cards[0].n)}" alt="" loading="lazy">` : ''}<div class="body"><b>채우면 좋은 기운 · ${esc(d.low)}</b> <span class="meta">· ${day(el.created_at)} 4원소 자가진단</span><br>
+        ${esc((d.cards || []).map(c => c.oil).join(' · '))}</div></div>`;
+    }
+    $('#recommend-body').innerHTML = h + `</div><p style="margin:16px 0 0"><a class="btn btn-gold btn-sm" href="/#contact">1:1 맞춤 상담 문의</a></p>`;
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = '삭제?'; b.style.width = 'auto'; b.style.borderRadius = '999px'; b.style.padding = '0 10px'; setTimeout(() => { if (b.isConnected){ b.dataset.armed = ''; b.textContent = '×'; b.removeAttribute('style'); } }, 3000); return; }
+    b.disabled = true;
+    const { error } = await sb.from(b.dataset.del).delete().eq('id', b.dataset.id);
+    if (error){ toast('삭제하지 못했어요. 다시 시도해 주세요.'); b.disabled = false; return; }
+    toast('삭제했어요'); loadRecords();
+  });
+
+  /* 4. 리포트 */
+  (async () => {
+    const { data } = await sb.from('aroma_reports').select('id, report_title, created_at').order('created_at', { ascending:false });
+    $('#reports-body').innerHTML = data && data.length
+      ? `<div class="my-list">${data.map(r => `<div class="my-item"><div class="body"><b>${esc(r.report_title)}</b><br><span class="meta">${day(r.created_at)}</span></div></div>`).join('')}</div>`
+      : `<div class="my-empty"><span class="my-soon" style="margin:0 0 8px">준비 중</span><br>향기 리포트를 회원 페이지에서 받아 보는 기능은 준비 중이에요.<br>정식 리포트는 <a href="/#contact">리포트 신청</a>으로 받아 보실 수 있어요.</div>`;
+  })();
+
+  /* 6. 상담 내역 */
+  (async () => {
+    const { data } = await sb.from('consultation_bookings').select('*').order('requested_at', { ascending:false });
+    $('#bookings-body').innerHTML = data && data.length
+      ? `<div class="my-list">${data.map(b => `<div class="my-item"><div class="body"><b>${esc(b.booking_type || '상담 신청')}</b> <span class="badge" style="background:#1D2147">${esc(b.booking_status)}</span><br><span class="meta">${dayTime(b.requested_at)} 신청</span></div></div>`).join('')}</div>`
+      : `<div class="my-empty">회원 계정으로 연결된 상담 신청 내역이 없어요.<br><small>홈페이지 문의 폼으로 신청한 내역을 회원 계정에 자동 연결하는 기능은 준비 중이에요.</small><br><a href="/#contact">상담 예약 문의하기 →</a></div>`;
+  })();
+
+  /* 8. 회원정보 관리 */
+  $('#nick-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = $('#nick').value.trim(); if (!v) return;
+    const { data, error } = await sb.from('profiles').update({ nickname: v }).eq('id', user.id).select().single();
+    $('#nick-msg').textContent = error ? '저장하지 못했어요.' : '저장했어요.';
+    if (data) renderProfile(data);
+  });
+
+  function renderIds(){
+    const ids = user.identities || [];
+    const has = p => ids.some(i => i.provider === p);
+    $('#ids').innerHTML = ['kakao', 'google'].map(p => {
+      const idn = ids.find(i => i.provider === p);
+      return `<div class="my-item"><div class="body"><b>${PROVIDER[p]}</b><br><span class="meta">${idn ? '연결됨 · ' + day(idn.created_at) : '연결 안 됨'}</span></div>
+        ${idn ? (ids.length > 1 ? `<button class="btn btn-line btn-sm" type="button" data-unlink="${p}">연결 해제</button>` : '<span class="meta">기본 로그인</span>')
+              : `<button class="btn btn-line btn-sm" type="button" data-link="${p}">${PROVIDER[p]} 연결하기</button>`}</div>`;
+    }).join('');
+  }
+  renderIds();
+  $('#ids').addEventListener('click', async e => {
+    const l = e.target.closest('[data-link]'), u = e.target.closest('[data-unlink]');
+    if (l){
+      l.disabled = true;
+      const options = { redirectTo: location.origin + '/mypage.html#account' };
+      options.skipBrowserRedirect = true;
+      const { data, error } = await sb.auth.linkIdentity({ provider: l.dataset.link, options });
+      if (error || !data || !data.url){ toast('계정 연결을 시작하지 못했어요. (관리자 설정 확인 필요)'); l.disabled = false; return; }
+      // 카카오: Supabase가 이메일을 덧붙여 요청하므로(KOE205) 요청 항목을 빼고 카카오 앱 동의항목 설정(닉네임·사진)대로 묻게 함
+      const go = new URL(data.url);
+      if (l.dataset.link === 'kakao' && go.hostname === 'kauth.kakao.com') go.searchParams.delete('scope');
+      location.assign(go.toString());
+    }
+    if (u){
+      if (u.dataset.armed !== '1'){ u.dataset.armed = '1'; u.textContent = '정말 해제할까요?'; return; }
+      const idn = (user.identities || []).find(i => i.provider === u.dataset.unlink);
+      const { error } = await sb.auth.unlinkIdentity(idn);
+      if (error){ toast('연결을 해제하지 못했어요.'); return; }
+      const { data } = await sb.auth.getUser(); if (data.user) user.identities = data.user.identities;
+      toast('연결을 해제했어요'); renderIds(); renderProfile(await FM.getProfile());
+    }
+  });
+
+  $('#consent-dl').innerHTML = `<dt>이용약관</dt><dd>${dayTime(profile.agreed_terms_at)} 동의 · <a href="/terms.html">보기</a></dd>
+    <dt>개인정보 수집·이용</dt><dd>${dayTime(profile.agreed_privacy_at)} 동의 · <a href="/privacy.html">보기</a></dd>`;
+
+  $('#bye-word').addEventListener('input', e => { $('#bye').disabled = e.target.value.trim() !== '탈퇴'; });
+  $('#bye').addEventListener('click', async () => {
+    $('#bye').disabled = true; $('#bye-msg').textContent = '처리 중…';
+    const { error } = await sb.rpc('delete_my_account');
+    if (error){ $('#bye-msg').textContent = '탈퇴 처리에 실패했어요. 문의해 주세요.'; $('#bye').disabled = false; return; }
+    await FM.signOut();
+    location.replace('/login.html?reason=bye');
+  });
+
+  /* 9. 로그아웃 */
+  $('#logout').addEventListener('click', async () => { await FM.signOut(); location.replace('/login.html?reason=logout&next=%2F'); });
+
+  // 메뉴 현재 위치 표시
+  const links = [...document.querySelectorAll('.my-menu a')];
+  const io = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) links.forEach(a => a.setAttribute('aria-current', a.hash === '#' + en.target.id));
+  }), { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('.my-sec').forEach(s => io.observe(s));
+
+  await loadRecords();
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+})();
+</script>
+</body>
+</html>

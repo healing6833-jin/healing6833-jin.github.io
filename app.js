@@ -134,6 +134,9 @@ function toast(msg){
   clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
+// 회원 저장용: 가장 최근에 본 진단 결과
+const lastResult = {};
+
 /* ---------- 카드 한 장 결과 ---------- */
 function cardDetailHTML(c, {flip = false} = {}){
   const visual = flip
@@ -154,6 +157,7 @@ function cardDetailHTML(c, {flip = false} = {}){
           <a class="btn btn-buy" href="${BUY_LINKS[c.n] || LINKS.buy}" target="_blank" rel="noopener">이 향 구입하기</a>
           <a class="btn btn-dark" href="#contact" data-prefill="1:1 오행·별자리 아로마 컨설팅" data-note="향기카드 ${pad(c.n)} ${esc(c.name)} · ${esc(mainOil(c))} 카드를 뽑았어요. 이 향으로 상담받고 싶어요.">이 향으로 상담 받기</a>
           <button class="btn btn-line" type="button" data-share="${c.n}">결과 공유</button>
+          <button class="btn btn-line btn-save" type="button" data-save="card" data-save-card="${c.n}">♡ 내 기록에 저장</button>
         </div>
       </div>
     </div>`;
@@ -365,6 +369,8 @@ function quizResult(){
   const sorted = [...EL_KEYS].sort((a, b) => count[b] - count[a]);
   const top = ELEMENTS[sorted[0]], low = ELEMENTS[sorted[3]];
   const cs = low.cards.map(cardBy);
+  lastResult.element = { top: top.name, topKey: sorted[0], low: low.name, lowKey: sorted[3], counts: count,
+    cards: cs.map(c => ({ n: c.n, oil: mainOil(c) })) };
   elStage.innerHTML = `
     <div class="el-result">
       <div>
@@ -384,6 +390,7 @@ function quizResult(){
           <a class="btn btn-buy" href="${LINKS.blend}" target="_blank" rel="noopener">이 조합 구입하기</a>
           <a class="btn btn-dark" href="#contact" data-prefill="1:1 오행·별자리 아로마 컨설팅" data-note="[4원소 자가진단] 강한 기운: ${top.name} / 채우면 좋은 기운: ${low.name} · 이 결과로 상담받고 싶어요.">결과로 1:1 상담 받기</a>
           <button class="btn btn-line" type="button" id="quiz-again">다시 하기</button>
+          <button class="btn btn-line btn-save" type="button" data-save="element">♡ 내 기록에 저장</button>
         </div>
       </div>
     </div>`;
@@ -492,6 +499,9 @@ function scentResult(){
   }
   // 시그니처 향이 중심이 되도록 2 : 1 : 1
   const blend = [sig, ...partners.map(cardBy)], drops = [2, 1, 1];
+  lastResult.scent = { type: type.name, typeColor: type.color, signature: { n: sig.n, oil: mainOil(sig) },
+    partners: blend.slice(1).map(c => ({ n: c.n, oil: mainOil(c) })),
+    recipe: blend.map((c, i) => ({ n: c.n, oil: mainOil(c), drops: drops[i] })) };
   const note = `[나의 향기 찾기] ${type.name} · 시그니처 향 ${mainOil(sig)} / 어울리는 향 ${blend.slice(1).map(mainOil).join(', ')} — 이 결과로 상담받고 싶어요.`;
   scentStage.innerHTML = `
     <div class="card-result">
@@ -515,6 +525,7 @@ function scentResult(){
           <a class="btn btn-buy" href="${BUY_LINKS[sig.n] || LINKS.buy}" target="_blank" rel="noopener">이 향 구입하기</a>
           <a class="btn btn-dark" href="#contact" data-prefill="1:1 오행·별자리 아로마 컨설팅" data-note="${esc(note)}">결과로 상담 받기</a>
           <button class="btn btn-line" type="button" data-share="${sig.n}" data-share-kind="scent">결과 공유</button>
+          <button class="btn btn-line btn-save" type="button" data-save="scent">♡ 내 기록에 저장</button>
         </div>
         <p style="margin:16px 0 0"><button class="link" type="button" id="scent-again">다시 해 보기</button></p>
       </div>
@@ -1249,4 +1260,47 @@ const won = n => n.toLocaleString('ko-KR') + '원';
     const foot = $('#news-foot');
     if (foot) foot.textContent = '제목은 자동 번역이며, 기사 내용과 저작권은 각 언론사에 있습니다.';
   } catch (_) { /* 바로가기 그대로 둠 */ }
+})();
+
+/* ---------- 회원: 내 기록에 저장 (auth.js의 window.FM 사용) ---------- */
+function saveItemFrom(b){
+  if (b.dataset.save === 'card'){
+    const c = cardBy(Number(b.dataset.saveCard));
+    return c && { kind:'card', card_id:c.n, card_name:`${c.name} · ${mainOil(c)}` };
+  }
+  const data = lastResult[b.dataset.save];
+  return data && { kind:'assessment', type:b.dataset.save, data };
+}
+// 로그인 후 돌아올 곳: 카드는 그 카드가 바로 열리는 주소, 진단은 그 탭
+const returnPath = item => item.kind === 'card' ? `/?card=${item.card_id}` : `/?tab=${item.type}#experience`;
+async function doSave(item, btn){
+  try {
+    await window.FM.save(item);
+    if (btn){ btn.textContent = '✓ 저장했어요'; btn.disabled = true; }
+    toast('내 기록에 저장했어요 · 마이페이지에서 다시 볼 수 있어요');
+  } catch (_) { toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.'); }
+}
+let pendingItem = null;
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-save]'); if (!b) return;
+  const item = saveItemFrom(b); if (!item) return;
+  if (!window.FM || !window.FM.ok){ toast('회원 기능을 불러오지 못했어요. 새로고침해 주세요.'); return; }
+  const session = await window.FM.getSession();
+  if (session){ doSave(item, b); return; }
+  pendingItem = item;
+  $('#save-modal').showModal();
+});
+$('#save-login')?.addEventListener('click', () => {
+  if (!pendingItem) return;
+  window.FM.setPending(pendingItem);
+  location.href = window.FM.loginUrl(returnPath(pendingItem)) + '&reason=save';
+});
+// 로그인하고 돌아왔으면, 누르려던 저장을 마저 처리
+(async function finishPendingSave(){
+  if (!window.FM || !window.FM.ok) return;
+  await window.FM.ready;
+  const session = await window.FM.getSession(); if (!session) return;
+  const item = window.FM.takePending(); if (!item) return;
+  if (!window.FM.hasConsent(await window.FM.getProfile())) return;
+  doSave(item, null);
 })();
