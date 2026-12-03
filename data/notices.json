@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "items": [
     {
       "category": "지원사업",
@@ -130,6 +130,16 @@
       "reason": "1인 소상공인 대상 온라인 홍보·포털 광고 지원으로 웰니스 제품 판매 기업에 직접 부합",
       "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128188",
       "added": "2026-12-01"
+    },
+    {
+      "category": "지원사업",
+      "title": "2026년 K-뷰티 수출 거점 육성사업 참여기업 추가 모집 공고",
+      "org": "경상북도 / 경북IT융합산업기술원",
+      "deadline": "2026-12-08",
+      "fit": "상",
+      "reason": "웰니스 화장품 제작·판매 1인 기업으로 뷰티 중소기업 자격과 판로·체험 지원이 직접 맞음. 경북 소재 가점 및 중소기업확인서 필요.",
+      "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128259",
+      "added": "2026-12-04"
     }
   ]
 }
