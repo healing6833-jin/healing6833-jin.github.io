@@ -737,7 +737,6 @@ textarea{ resize:vertical; }
 .ts-dots button{ width:8px; height:8px; padding:0; border-radius:999px; border:0; background:rgba(29,33,71,.22); cursor:pointer; transition:width .25s, background .25s; }
 .ts-dots button[aria-current="true"]{ width:22px; background:var(--gold); }
 .trio-teams .btn{ margin-top:auto; }
-.trio-teams .btn + .btn{ margin-top:0; }
 @media (max-width:1024px){ .trio-card{ padding:26px 22px; } .trio-teams{ padding:14px; } }
 @media (max-width:860px){
   .trio{ grid-template-columns:1fr; gap:16px; }
