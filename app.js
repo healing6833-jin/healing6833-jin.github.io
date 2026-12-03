@@ -632,7 +632,7 @@ $('#birth-form').addEventListener('submit', e => {
 /* ---------- 공유 ----------
    휴대폰: 기기 공유 창(카카오톡이 바로 보임)
    PC: Windows 공유 창에는 PC 카카오톡이 없어서 '설치'로 뜨므로, 자체 공유 창을 띄움 */
-const SITE_URL = 'https://healing6833-jin.github.io/';
+const SITE_URL = 'https://fatemap.kr/';
 const isMobile = () => matchMedia('(pointer:coarse)').matches && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 function shareData(c, kind){
   if (kind === 'scent'){
