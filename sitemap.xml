@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://fatemap.kr/</loc><lastmod>2026-10-17</lastmod></url>
+  <url><loc>https://fatemap.kr/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://fatemap.kr/report/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://fatemap.kr/lotto/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://fatemap.kr/card.html</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://fatemap.kr/terms.html</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://fatemap.kr/privacy.html</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>
