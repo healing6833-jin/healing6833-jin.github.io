@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "ebook 폴더의 node 명령(convert.js, add_i18n.js)은 CommonJS로 실행합니다. 상위 package.json의 type:module 영향을 막기 위한 파일입니다.",
+  "type": "commonjs"
+}
