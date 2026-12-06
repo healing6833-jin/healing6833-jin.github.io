@@ -14,7 +14,14 @@
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const page = $("#page");
+  const T = (k, v) => (window.FateI18n ? FateI18n.t(k, v) : k);
 
+  /* 로그인·서재 화면의 언어 고르기 */
+  function langPick() {
+    if (!window.FateI18n) return "";
+    return `<div class="shelf-langs">${FateI18n.LANGS.map(([c, n]) => `<button data-l="${c}" class="${c === FateI18n.lang ? "on" : ""}" lang="${c}">${esc(n)}</button>`).join("")}</div>`;
+  }
+  page.addEventListener("click", (e) => { const b = e.target.closest(".shelf-langs [data-l]"); if (b) { FateI18n.setLang(b.dataset.l); location.reload(); } });
   function shell(html) { document.body.classList.add("on-cover"); page.innerHTML = `<section class="shelf">${html}</section>`; }
   const TOP = `<p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.2em;color:#A9D4C2">FATE MAP DIARY</p>`;
 
@@ -24,34 +31,34 @@
     const s = document.createElement("script");
     s.src = "books/" + name + ".js";
     s.onload = () => FateReader.init(window.FATEMAP_BOOK);
-    s.onerror = () => shell(`${TOP}<h1>샘플을 찾을 수 없어요</h1>`);
+    s.onerror = () => shell(`${TOP}<h1>${T("sampleMissing")}</h1>`);
     document.body.appendChild(s);
   }
 
   function loginScreen(msg) {
     const next = "/ebook/" + location.search;
-    shell(`${TOP}<h1>나의 운세 다이어리</h1>
-      <p class="lead">${esc(msg || "구매하신 프리미엄 리포트를 전자책으로 볼 수 있어요. 리포트를 받은 카카오·구글 계정으로 로그인해 주세요.")}</p>
-      <a class="btn" href="/login.html?next=${encodeURIComponent(next)}">로그인하기</a>
-      <a class="btn ghost" href="?b=sample">샘플 리포트 둘러보기</a>
-      <p class="lead" style="margin-top:22px;font-size:13px">리포트는 회원 본인만 볼 수 있습니다. 한 번 열어 두면 인터넷이 없어도 다시 볼 수 있어요.</p>`);
+    shell(`${TOP}<h1>${T("appTitle")}</h1>
+      <p class="lead">${esc(msg || T("loginLead"))}</p>
+      <a class="btn" href="/login.html?next=${encodeURIComponent(next)}">${T("loginBtn")}</a>
+      <a class="btn ghost" href="?b=sample">${T("sampleBtn")}</a>
+      <p class="lead" style="margin-top:22px;font-size:13px">${T("loginNote")}</p>${langPick()}`);
   }
 
   function offlineMsg() {
-    shell(`${TOP}<h1>인터넷 연결이 필요해요</h1><p class="lead">이 기기에서 아직 리포트를 받은 적이 없어요. 인터넷에 연결된 상태에서 한 번만 열어 주시면, 그다음부터는 연결 없이도 볼 수 있습니다.</p><button class="btn" onclick="location.reload()">다시 시도</button>`);
+    shell(`${TOP}<h1>${T("needNet")}</h1><p class="lead">${T("needNetLead")}</p><button class="btn" onclick="location.reload()">${T("retry")}</button>${langPick()}`);
   }
 
   function shelf(uid, list, online) {
     const books = list.map((r) => {
       const cached = !!get(bookKey(uid, r.id));
-      return `<a class="book" href="?r=${encodeURIComponent(r.id)}"><span class="mini">${esc(String(r.report_year || "").slice(0, 4))}<br>운명<br>지도</span>
-        <span><b>${esc(r.title)}</b><small>${cached ? "✓ 이 기기에 저장됨" : online ? "누르면 받아서 엽니다" : "인터넷 연결 후 받을 수 있어요"}${r.expires_at ? " · " + new Date(r.expires_at).toLocaleDateString("ko-KR") + "까지" : ""}</small></span></a>`;
+      return `<a class="book" href="?r=${encodeURIComponent(r.id)}"><span class="mini">${esc(String(r.report_year || "").slice(0, 4))}<br>${T("miniBook")}</span>
+        <span><b>${esc(r.title)}</b><small>${cached ? "✓ " + T("savedHere") : online ? T("tapToGet") : T("getLater")}${r.expires_at ? " · " + T("until", { d: new Date(r.expires_at).toLocaleDateString(window.FateI18n ? FateI18n.lang : "ko") }) : ""}</small></span></a>`;
     }).join("");
-    shell(`<div style="display:flex;justify-content:space-between;align-items:center;min-height:44px">${TOP}<a href="/mypage.html" style="color:#C9D6E6;font-size:13px;text-decoration:none">마이페이지</a></div>
-      <h1>내 서재</h1>
-      <p class="lead">${online ? "받은 리포트가 이 기기에 저장되어 인터넷 없이도 열립니다." : "지금은 오프라인이에요. 저장된 리포트를 볼 수 있습니다."}</p>
-      ${books || `<div class="msg">아직 받은 프리미엄 리포트가 없어요.<br>리포트가 발급되면 이곳에 나타납니다. 상담·리포트 문의는 카카오톡 <b>healing6833</b>으로 연락 주세요.</div>`}
-      <a class="btn ghost" href="?b=sample" style="margin-top:18px">샘플 리포트 둘러보기</a>`);
+    shell(`<div style="display:flex;justify-content:space-between;align-items:center;min-height:44px">${TOP}<a href="/mypage.html" style="color:#C9D6E6;font-size:13px;text-decoration:none">${T("mypage")}</a></div>
+      <h1>${T("library")}</h1>
+      <p class="lead">${T(online ? "shelfOnline" : "shelfOffline")}</p>
+      ${books || `<div class="msg">${T("shelfEmpty")}</div>`}
+      <a class="btn ghost" href="?b=sample" style="margin-top:18px">${T("sampleBtn")}</a>${langPick()}`);
   }
 
   async function fetchIndex(sb) {
@@ -67,8 +74,8 @@
     const sync = sb ? noteSync(sb, uid, rid) : null;
     FateReader.init(b, {
       storageKey: `fatemap-ebook:${uid}:${rid}`,
-      back: { href: "./", label: "내 서재" },
-      offlineLabel: online ? "이 기기에 저장됨" : "오프라인으로 보는 중",
+      back: { href: "./", label: T("library") },
+      offlineLabel: T(online ? "savedHere" : "offlineNow"),
       onSave: sync ? sync.queue : null,
     });
     if (sync) sync.pull();
@@ -97,7 +104,7 @@
         const { data, error } = await sb.from("ebook_notes").select("data").eq("report_id", rid).eq("user_id", uid).maybeSingle();
         if (error) throw error;
         ready = true;
-        if (data && FateReader.merge(data.data)) FateReader.toast("다른 기기의 기록을 합쳤어요");
+        if (data && FateReader.merge(data.data)) FateReader.toast(T("merged"));
         push();
       } catch (e) { addEventListener("online", pull, { once: true }); }
     }

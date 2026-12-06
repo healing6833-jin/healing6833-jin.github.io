@@ -12,85 +12,87 @@
 <link rel="icon" href="../img/logo-sm.png">
 <link rel="apple-touch-icon" href="../img/logo-sm.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&family=Noto+Serif:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="reader.css">
 <!--INLINE_CSS-->
 </head>
 <body>
 <header class="topbar">
-  <button class="icon-btn" id="btn-menu" aria-label="목차"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <button class="icon-btn" id="btn-menu" data-i18n-aria="menu" aria-label="목차"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <div class="title" id="title">훼이맵 전자책</div>
-  <button class="icon-btn" id="btn-bookmark" aria-label="책갈피"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
-  <button class="icon-btn" id="btn-settings" aria-label="보기 설정"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19 9 5h1l5 14M6 14h7M15 19l3-8h1l3 8M16 16.5h5"/></svg></button>
+  <button class="icon-btn" id="btn-bookmark" data-i18n-aria="bm" aria-label="책갈피"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+  <button class="icon-btn" id="btn-settings" data-i18n-aria="settings" aria-label="보기 설정"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19 9 5h1l5 14M6 14h7M15 19l3-8h1l3 8M16 16.5h5"/></svg></button>
 </header>
 <div class="progress" id="progress"></div>
 
-<main class="page" id="page"><p style="text-align:center;color:#999;padding:60px 0">불러오는 중…</p></main>
+<main class="page" id="page"><p style="text-align:center;color:#999;padding:60px 0">…</p></main>
 
 <nav class="bottombar">
-  <button id="bb-toc"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>목차</button>
-  <button id="bb-bm"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>책갈피</button>
-  <button id="bb-listen"><svg class="ico" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>듣기</button>
-  <button id="bb-notes"><svg class="ico" viewBox="0 0 24 24"><path d="m15 4 5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></svg>메모</button>
-  <button id="bb-set"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19 9 5h1l5 14M6 14h7M15 19l3-8h1l3 8M16 16.5h5"/></svg>보기</button>
+  <button id="bb-toc"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="toc">목차</span></button>
+  <button id="bb-bm"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span data-i18n="bm">책갈피</span></button>
+  <button id="bb-listen"><svg class="ico" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span data-i18n="listen">듣기</span></button>
+  <button id="bb-notes"><svg class="ico" viewBox="0 0 24 24"><path d="m15 4 5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></svg><span data-i18n="memo">메모</span></button>
+  <button id="bb-set"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19 9 5h1l5 14M6 14h7M15 19l3-8h1l3 8M16 16.5h5"/></svg><span data-i18n="view">보기</span></button>
 </nav>
 
 <!-- 형광펜 툴바 -->
-<div class="hl-toolbar" id="hl-toolbar" role="toolbar" aria-label="형광펜">
-  <button class="swatch yellow" data-c="yellow" aria-label="노랑"></button>
-  <button class="swatch pink" data-c="pink" aria-label="분홍"></button>
-  <button class="swatch green" data-c="green" aria-label="초록"></button>
-  <button class="swatch blue" data-c="blue" aria-label="파랑"></button>
-  <button class="tb-btn" id="tb-note">✎ 메모</button>
-  <button class="tb-btn" id="tb-listen">▶ 여기부터 듣기</button>
-  <button class="tb-btn" id="tb-copy">복사</button>
-  <button class="tb-btn" id="tb-del" hidden>지우기</button>
+<div class="hl-toolbar" id="hl-toolbar" role="toolbar" aria-label="highlight">
+  <button class="swatch yellow" data-c="yellow" data-i18n-aria="yellow"></button>
+  <button class="swatch pink" data-c="pink" data-i18n-aria="pink"></button>
+  <button class="swatch green" data-c="green" data-i18n-aria="green"></button>
+  <button class="swatch blue" data-c="blue" data-i18n-aria="blue"></button>
+  <button class="tb-btn" id="tb-note" data-i18n="tbNote">✎ 메모</button>
+  <button class="tb-btn" id="tb-listen" data-i18n="tbListen">▶ 여기부터 듣기</button>
+  <button class="tb-btn" id="tb-copy" data-i18n="tbCopy">복사</button>
+  <button class="tb-btn" id="tb-del" data-i18n="tbDel" hidden>지우기</button>
 </div>
 
 <!-- 듣기 플레이어 -->
-<div class="player" id="player" role="region" aria-label="소리로 듣기">
-  <button id="pl-prev" aria-label="앞 문단">⏮<small>앞</small></button>
+<div class="player" id="player" role="region" aria-label="listen">
+  <button id="pl-prev">⏮<small data-i18n="plPrev">앞</small></button>
   <button id="pl-play" class="main">❚❚<small>멈춤</small></button>
-  <button id="pl-next" aria-label="다음 문단">⏭<small>다음</small></button>
-  <button id="pl-rate">1배<small>속도</small></button>
-  <button id="pl-close" aria-label="듣기 끄기">✕<small>끄기</small></button>
+  <button id="pl-next">⏭<small data-i18n="plNext">다음</small></button>
+  <button id="pl-rate">1<small data-i18n="plSpeed">속도</small></button>
+  <button id="pl-close">✕<small data-i18n="plClose">끄기</small></button>
 </div>
 
 <div class="scrim" id="scrim"></div>
 
 <!-- 서랍: 목차 / 책갈피 / 형광펜 -->
-<aside class="drawer" id="drawer" aria-label="목차와 기록">
-  <header><h3>나의 운세 다이어리</h3><p>목차 · 책갈피 · 형광펜과 메모</p></header>
-  <div class="tabs"><button data-tab="toc">목차</button><button data-tab="bm">책갈피</button><button data-tab="hl">형광펜·메모</button></div>
+<aside class="drawer" id="drawer">
+  <header><h3 data-i18n="drawerTitle">나의 운세 다이어리</h3><p data-i18n="drawerSub">목차 · 책갈피 · 형광펜과 메모</p></header>
+  <div class="tabs"><button data-tab="toc" data-i18n="toc">목차</button><button data-tab="bm" data-i18n="bm">책갈피</button><button data-tab="hl" data-i18n="tabHl">형광펜·메모</button></div>
   <div class="tab-body" id="tab-body"></div>
   <div class="export" id="export-bar">
-    <button id="ex-share">공유·복사</button>
-    <button id="ex-backup">백업 저장</button>
-    <button id="ex-restore">백업 불러오기</button>
+    <button id="ex-share" data-i18n="exShare">공유·복사</button>
+    <button id="ex-backup" data-i18n="exBackup">백업 저장</button>
+    <button id="ex-restore" data-i18n="exRestore">백업 불러오기</button>
     <input type="file" id="restore-file" accept="application/json,.json" hidden>
   </div>
 </aside>
 
 <!-- 보기 설정 -->
-<section class="sheet" id="settings" aria-label="보기 설정">
-  <h4>보기 설정</h4>
-  <div class="row"><span>글자 크기</span><div class="seg"><button id="fs-minus">가−</button><button id="fs-val" disabled>17</button><button id="fs-plus">가+</button></div></div>
-  <div class="row"><span>배경</span><div class="seg" id="set-theme"><button data-v="hanji">한지</button><button data-v="light">밝게</button><button data-v="dark">어둡게</button></div></div>
-  <div class="row"><span>큰 글씨 모드</span><div class="seg" id="set-big"><button data-v="off">끄기</button><button data-v="on">켜기</button></div></div>
-  <div class="row"><span>읽어 주는 속도</span><div class="seg" id="set-rate"><button data-v="0.8">느리게</button><button data-v="1">보통</button><button data-v="1.2">빠르게</button></div></div>
-  <div class="row"><span>글꼴</span><div class="seg" id="set-font"><button data-v="serif">명조</button><button data-v="sans">고딕</button></div></div>
+<section class="sheet" id="settings">
+  <h4 data-i18n="setTitle">보기 설정</h4>
+  <div class="row lang-row"><span data-i18n="setLang">언어</span><div class="langs" id="set-lang"></div></div>
+  <div class="row"><span data-i18n="setFs">글자 크기</span><div class="seg"><button id="fs-minus">가−</button><button id="fs-val" disabled>17</button><button id="fs-plus">가+</button></div></div>
+  <div class="row"><span data-i18n="setBg">배경</span><div class="seg" id="set-theme"><button data-v="hanji" data-i18n="bgHanji">한지</button><button data-v="light" data-i18n="bgLight">밝게</button><button data-v="dark" data-i18n="bgDark">어둡게</button></div></div>
+  <div class="row"><span data-i18n="setBig">큰 글씨 모드</span><div class="seg" id="set-big"><button data-v="off" data-i18n="off">끄기</button><button data-v="on" data-i18n="on">켜기</button></div></div>
+  <div class="row"><span data-i18n="setRate">읽어 주는 속도</span><div class="seg" id="set-rate"><button data-v="0.8" data-i18n="slow">느리게</button><button data-v="1" data-i18n="normal">보통</button><button data-v="1.2" data-i18n="fast">빠르게</button></div></div>
+  <div class="row"><span data-i18n="setFont">글꼴</span><div class="seg" id="set-font"><button data-v="serif" data-i18n="serif">명조</button><button data-v="sans" data-i18n="sans">고딕</button></div></div>
 </section>
 
 <!-- 메모 -->
-<section class="sheet" id="note-sheet" aria-label="메모">
-  <h4>✎ 메모</h4>
+<section class="sheet" id="note-sheet">
+  <h4 data-i18n="noteTitle">✎ 메모</h4>
   <div class="quote"></div>
-  <textarea placeholder="마음에 남은 생각, 실천 다짐, 상담 때 물어볼 것을 적어 보세요."></textarea>
-  <div class="actions"><button id="note-cancel">취소</button><button class="primary" id="note-save">저장</button></div>
+  <textarea data-i18n-ph="notePh" placeholder="마음에 남은 생각, 실천 다짐, 상담 때 물어볼 것을 적어 보세요."></textarea>
+  <div class="actions"><button id="note-cancel" data-i18n="cancel">취소</button><button class="primary" id="note-save" data-i18n="save">저장</button></div>
 </section>
 
 <div class="toast" id="toast"></div>
 
+<script src="i18n.js"></script>
 <script src="reader.js"></script>
 <!--INLINE_JS-->
 <!--MEMBER_JS-->

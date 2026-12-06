@@ -21,7 +21,7 @@ def main():
     out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else src.with_suffix(".html")
     html = (here / "index.html").read_text(encoding="utf-8")
     css = (here / "reader.css").read_text(encoding="utf-8")
-    js = (here / "reader.js").read_text(encoding="utf-8")
+    js = (here / "i18n.js").read_text(encoding="utf-8") + "\n" + (here / "reader.js").read_text(encoding="utf-8")
     data = src.read_text(encoding="utf-8")
 
     html = html.replace('<link rel="stylesheet" href="reader.css">', "")
@@ -29,7 +29,7 @@ def main():
     html = html.replace('<link rel="icon" href="../img/logo-sm.png">', "")
     html = html.replace('<link rel="apple-touch-icon" href="../img/logo-sm.png">', "")
     html = html.replace("<!--INLINE_CSS-->", "<style>\n" + css + "\n</style>")
-    html = html.replace('<script src="reader.js"></script>', "")
+    html = html.replace('<script src="i18n.js"></script>', "").replace('<script src="reader.js"></script>', "")
     a, b = html.index("<!--MEMBER_JS-->"), html.index("<!--/MEMBER_JS-->") + len("<!--/MEMBER_JS-->")
     html = html[:a] + "<script>FateReader.init(window.FATEMAP_BOOK);</script>" + html[b:]
     safe = lambda s: s.replace("</script", "<\\/script")

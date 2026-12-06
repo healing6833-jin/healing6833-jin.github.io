@@ -4,7 +4,8 @@
   "use strict";
 
   const COLORS = ["yellow", "pink", "green", "blue"];
-  const COLOR_NAME = { yellow: "노랑", pink: "분홍", green: "초록", blue: "파랑" };
+  const T = (k, v) => (window.FateI18n ? FateI18n.t(k, v) : k);
+  const L = () => (window.FateI18n ? FateI18n.lang : "ko");
   const BLOCK_SEL = "p, h3, h4, li, blockquote, tr, .box, .area, .month, .qa, .oil, .hcard, .point";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -12,7 +13,9 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const fmtDate = (t) => { const d = new Date(t); return `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 
-  let book, KEY, state, cur = -1, opt = {}; // -1 = 표지
+  let base, book, KEY, state, cur = -1, opt = {}; // -1 = 표지
+  let cLang = "ko";                                  // 지금 보이는 본문의 언어 (번역본이 없으면 ko)
+  const ck = (c) => (cLang === "ko" ? c.id : cLang + ":" + c.id);   // 형광펜·책갈피는 언어별로 따로 보관
   let pendingRange = null, editingId = null, lastColor = "yellow";
 
   /* ---------- 저장 ---------- */
@@ -23,7 +26,7 @@
   }
   function save() {
     stamp();
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast("저장 공간이 부족합니다"); }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast(T("noSpace")); }
     if (opt.onSave) opt.onSave();
   }
 
@@ -92,6 +95,47 @@
     const m = new Date().getMonth() + 1;
     return m <= 5 ? 0 : m <= 7 ? 1 : m <= 10 ? 2 : 3;
   }
+  /* ---------- 운세 전광판 ----------
+     월별 흐름은 '월별 흐름' 장(.month 12개)에서 자동으로 읽고, 핵심 이슈·행운 정보·흐르는 문구는 book.dashboard 에서 가져옵니다. */
+  function monthData() {
+    const c = book.chapters.find((x) => /class="month/.test(x.html)); if (!c) return null;
+    const d = document.createElement("div"); d.innerHTML = c.html;
+    const ms = Array.from(d.querySelectorAll(".month")).slice(0, 12).map((m) => {
+      const em = m.querySelector("em.lv"); const ps = m.querySelectorAll("p");
+      const lv = em ? (["best", "up", "warn", "mid"].find((k) => em.classList.contains(k)) || "mid") : "mid";
+      const sp = m.querySelector("h4 span"); const last = ps.length ? ps[ps.length - 1].textContent.trim() : "";
+      const first = (last.match(/^.*?[.!?。！？](\s|$)/) || [last])[0].trim();
+      return { lv, gz: sp ? sp.textContent.trim() : "", tip: first };
+    });
+    return ms.length === 12 ? { ch: book.chapters.indexOf(c), list: ms } : null;
+  }
+  function boardMonth() {
+    const y = parseInt(book.year || (String(book.title).match(/20\d\d/) || [0])[0], 10), now = new Date();
+    if (!y || now.getFullYear() === y) return { i: now.getMonth(), soon: false };
+    return now.getFullYear() < y ? { i: 0, soon: true } : { i: 11, soon: false };
+  }
+  function renderBoard() {
+    const db = book.dashboard || {}, md = monthData();
+    if (!md && !db.issues) return "";
+    const bm = boardMonth(), m = md ? md.list[bm.i] : null;
+    const go = (id) => { const i = book.chapters.findIndex((c) => c.id === id); return i >= 0 ? ` data-go="${i}"` : ""; };
+    const months = T("months"), short = T("mShort");
+    const ticker = (db.ticker || []).filter(Boolean);
+    return `<section class="board" aria-label="${esc(T("board", { Y: book.year || "" }))}">
+      <div class="board-head"><span class="led-dot"></span>${esc(T("board", { Y: book.year || "" }))}</div>
+      ${ticker.length ? `<div class="ticker"><div class="ticker-track"><span>${ticker.map(esc).join(" ◆ ")}</span><span aria-hidden="true">${ticker.map(esc).join(" ◆ ")}</span></div></div>` : ""}
+      ${m ? `<button class="now-card"${md ? ` data-go="${md.ch}"` : ""}>
+        <span class="now-k">${T(bm.soon ? "nextUp" : "thisMonth")}</span>
+        <span class="now-m">${esc(months[bm.i])}${m.gz ? ` <small>${esc(m.gz)}</small>` : ""}</span>
+        <em class="lvb ${m.lv}">${T("lv_" + m.lv)}</em>
+        <span class="now-tip">${esc(m.tip)}</span></button>` : ""}
+      ${md ? `<div class="mbar" role="list" aria-label="${esc(T("yearFlow"))}">${md.list.map((x, i) => `<button role="listitem" class="mb ${x.lv}${i === bm.i ? " cur" : ""}" data-go="${md.ch}" aria-label="${esc(months[i] + " " + T("lv_" + x.lv))}"><i></i><span>${esc(short[i])}</span></button>`).join("")}</div>
+        <div class="mlegend">${["best", "up", "mid", "warn"].map((k) => `<span><i class="${k}"></i>${T("lv_" + k)}</span>`).join("")}</div>` : ""}
+      ${db.issues ? `<div class="issues">${db.issues.map((x) => `<button class="iss ${esc(x.tone || "mid")}"${go(x.ch)}><span class="iss-k">${esc(x.icon || "")} ${esc(x.label)}</span><b>${esc(x.value)}</b></button>`).join("")}</div>` : ""}
+      ${db.lucky ? `<div class="lucky"${go(db.luckyCh || "key")}>${db.lucky.map((x) => `<span><small>${esc(x[0])}</small>${esc(x[1])}</span>`).join("")}</div>` : ""}
+    </section>`;
+  }
+
   function renderCover() {
     const seasons = book.seasons || SEASON_DEFAULT, now = currentSeason();
     const resumed = state.pos.ch >= 0;
@@ -104,16 +148,16 @@
       </div>
       <div class="cover-head">
         <p class="year">${esc(year)}</p>
-        <div class="seal" role="img" aria-label="${esc(book.owner || "")} 님 낙관">${sealChars(book.owner).map((c) => `<span>${esc(c)}</span>`).join("")}</div>
+        <div class="seal" role="img" aria-label="${esc(T("sealLabel", { N: book.owner || "" }))}">${sealChars(base.owner).map((c) => `<span>${esc(c)}</span>`).join("")}</div>
       </div>
-      <h1>${esc(book.owner ? book.owner + " 님의" : "")}<br>${esc(book.diaryTitle || book.title)}</h1>
+      <h1>${book.owner ? T("coverTitle", { N: esc(book.owner), T: esc(book.diaryTitle || book.title) }) : esc(book.diaryTitle || book.title)}</h1>
       <p class="tagline">${esc(book.tagline || book.topic || "")}</p>
-      <div class="seasons">${seasons.map((x, i) => `<div class="season s${i}${i === now ? " now" : ""}"><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join("")}</div>
+      ${renderBoard() || `<div class="seasons">${seasons.map((x, i) => `<div class="season s${i}${i === now ? " now" : ""}"><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join("")}</div>`}
       <div class="spacer"></div>
-      <button class="start-btn" data-resume="1"><span>${resumed ? "이어 읽기" : "읽기 시작"}</span><small>${resumed ? esc((book.chapters[state.pos.ch] || {}).label || "") + " · " + pct + "%" : book.chapters.length + "개의 장"}</small></button>
+      <button class="start-btn" data-resume="1"><span>${T(resumed ? "resume" : "start")}</span><small>${resumed ? esc((book.chapters[state.pos.ch] || {}).label || "") + " · " + pct + "%" : T("chapters", { n: book.chapters.length })}</small></button>
       <div class="cover-prog"><i style="width:${pct}%"></i></div>
-      <div class="cover-btns"><button data-open="toc">목차 보기</button><button data-open="listen">소리로 듣기 ▶</button><button data-open="big" class="wide">${state.settings.big ? "큰 글씨 끄기" : "큰 글씨로 보기"} <b style="font-size:21px">가</b></button></div>
-      <p class="foot">글자를 길게 눌러 형광펜·메모를 남겨 보세요<br>${esc(book.counselor || "훼이맵 FateMap")}</p>
+      <div class="cover-btns"><button data-open="toc">${T("tocBtn")}</button><button data-open="listen">${T("listenBtn")}</button><button data-open="big">${T(state.settings.big ? "bigOffBtn" : "bigBtn")} <b style="font-size:21px">${L() === "ko" ? "가" : "A"}</b></button><button data-open="lang" class="lang-btn">🌐 ${esc(window.FateI18n ? FateI18n.name(L()) : "")}</button></div>
+      <p class="foot">${T("foot")}<br>${esc(book.counselor || "FateMap")}</p>
     </section>`;
   }
 
@@ -135,8 +179,8 @@
           <div class="content">${c.html}</div>
         </article>
         <nav class="chapter-nav">
-          <button class="prev" data-go="${cur - 1}"><small>← 이전</small>${prev ? esc(prev.title) : "표지"}</button>
-          <button class="next" data-go="${cur + 1}" ${next ? "" : "disabled"}><small>다음 →</small>${next ? esc(next.title) : ""}</button>
+          <button class="prev" data-go="${cur - 1}"><small>${T("prev")}</small>${prev ? esc(prev.title) : T("cover")}</button>
+          <button class="next" data-go="${cur + 1}" ${next ? "" : "disabled"}><small>${T("next")}</small>${next ? esc(next.title) : ""}</button>
         </nav>`;
       $("#title").textContent = c.label;
       paintHighlights();
@@ -158,7 +202,7 @@
   }
   function paintHighlights() {
     const root = contentEl(); if (!root) return;
-    const list = state.highlights.filter((h) => h.ch === book.chapters[cur].id).sort((a, b) => a.start - b.start);
+    const list = state.highlights.filter((h) => h.ch === ck(book.chapters[cur])).sort((a, b) => a.start - b.start);
     list.forEach((h) => wrapRange(root, h));
   }
   function wrapRange(root, h) {
@@ -194,7 +238,7 @@
   }
 
   function addHighlight(info, color) {
-    const h = { id: uid(), ch: book.chapters[cur].id, start: info.start, end: info.end, text: info.text, color, note: "", created: Date.now() };
+    const h = { id: uid(), ch: ck(book.chapters[cur]), start: info.start, end: info.end, text: info.text, color, note: "", created: Date.now() };
     state.highlights.push(h); save(); lastColor = color;
     getSelection().removeAllRanges(); repaint(); return h;
   }
@@ -233,14 +277,14 @@
     const mode = $("#hl-toolbar").dataset.mode;
     if (btn.classList.contains("swatch")) {
       const c = btn.dataset.c;
-      if (mode === "new" && pendingRange) { addHighlight(pendingRange, c); toast(`${COLOR_NAME[c]} 형광펜을 칠했어요`); }
+      if (mode === "new" && pendingRange) { addHighlight(pendingRange, c); toast(T("hlAdded", { c: T(c) })); }
       else if (mode === "edit") { const h = findH(editingId); if (h) { h.color = c; lastColor = c; save(); repaint(); } }
       hideToolbar();
     } else if (btn.id === "tb-note") {
       let h = mode === "edit" ? findH(editingId) : (pendingRange ? addHighlight(pendingRange, lastColor) : null);
       hideToolbar(); if (h) openNote(h.id);
     } else if (btn.id === "tb-del") {
-      state.highlights = state.highlights.filter((x) => x.id !== editingId); save(); repaint(); hideToolbar(); toast("형광펜을 지웠어요");
+      state.highlights = state.highlights.filter((x) => x.id !== editingId); save(); repaint(); hideToolbar(); toast(T("hlDel"));
     } else if (btn.id === "tb-listen") {
       const node = getSelection().rangeCount ? getSelection().getRangeAt(0).startContainer : null;
       const el = node && (node.nodeType === 1 ? node : node.parentElement).closest(BLOCK_SEL);
@@ -261,7 +305,7 @@
   }
   function saveNote() {
     const sh = $("#note-sheet"); const h = findH(sh.dataset.id);
-    if (h) { h.note = $("textarea", sh).value.trim(); h.edited = Date.now(); save(); if (book.chapters[cur] && book.chapters[cur].id === h.ch) repaint(); toast(h.note ? "메모를 저장했어요" : "메모를 비웠어요"); }
+    if (h) { h.note = $("textarea", sh).value.trim(); h.edited = Date.now(); save(); if (book.chapters[cur] && ck(book.chapters[cur]) === h.ch) repaint(); toast(T(h.note ? "noteSaved" : "noteCleared")); }
     closeLayers();
   }
 
@@ -275,43 +319,43 @@
   function scrollToBlock(i) {
     requestAnimationFrame(() => { const el = blocks()[i]; if (el) { window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 80); el.style.transition = "background .6s"; el.style.background = "var(--gold-soft)"; setTimeout(() => (el.style.background = ""), 1200); } });
   }
-  function chapterBookmark() { return cur >= 0 ? state.bookmarks.find((b) => b.ch === book.chapters[cur].id) : null; }
+  function chapterBookmark() { return cur >= 0 ? state.bookmarks.find((b) => b.ch === ck(book.chapters[cur])) : null; }
   function updateBookmarkBtn() { const b = $("#btn-bookmark"); b.classList.toggle("on", !!chapterBookmark()); b.style.visibility = cur < 0 ? "hidden" : "visible"; }
   function toggleBookmark() {
     if (cur < 0) return;
     const ex = chapterBookmark();
-    if (ex) { state.bookmarks = state.bookmarks.filter((b) => b !== ex); toast("책갈피를 뺐어요"); }
+    if (ex) { state.bookmarks = state.bookmarks.filter((b) => b !== ex); toast(T("bmOff")); }
     else {
       const i = currentBlockIndex(); const el = blocks()[i];
-      state.bookmarks.push({ id: uid(), ch: book.chapters[cur].id, block: i, snippet: el ? el.textContent.trim().replace(/\s+/g, " ").slice(0, 60) : "", created: Date.now() });
-      toast("🔖 책갈피를 끼웠어요");
+      state.bookmarks.push({ id: uid(), ch: ck(book.chapters[cur]), block: i, snippet: el ? el.textContent.trim().replace(/\s+/g, " ").slice(0, 60) : "", created: Date.now() });
+      toast(T("bmOn"));
     }
     save(); updateBookmarkBtn();
   }
 
   /* ---------- 서랍(목차·책갈피·형광펜) ---------- */
   let tab = "toc", hlFilter = "all";
-  const chIndex = (id) => book.chapters.findIndex((c) => c.id === id);
+  const chIndex = (id) => book.chapters.findIndex((c) => ck(c) === id);
   function renderDrawer() {
     $$(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
     const body = $("#tab-body");
     $("#export-bar").hidden = tab === "toc";
     if (tab === "toc") {
-      body.innerHTML = `<nav class="toc"><a href="#" data-go="-1" class="${cur === -1 ? "cur" : ""}"><small>COVER</small>표지</a>` +
+      body.innerHTML = `<nav class="toc"><a href="#" data-go="-1" class="${cur === -1 ? "cur" : ""}"><small>COVER</small>${T("cover")}</a>` +
         book.chapters.map((c, i) => {
-          const nh = state.highlights.filter((h) => h.ch === c.id).length, bm = state.bookmarks.some((b) => b.ch === c.id);
+          const nh = state.highlights.filter((h) => h.ch === ck(c)).length, bm = state.bookmarks.some((b) => b.ch === ck(c));
           return `<a href="#" data-go="${i}" class="${i === cur ? "cur" : ""}"><span class="mk">${bm ? "🔖" : ""}${nh ? " ✎" + nh : ""}</span><small>${esc(c.label)}</small>${esc(c.title)}</a>`;
         }).join("") + `</nav>`;
     } else if (tab === "bm") {
       const list = state.bookmarks.slice().sort((a, b) => chIndex(a.ch) - chIndex(b.ch) || a.block - b.block);
-      body.innerHTML = list.length ? list.map((b) => { const c = book.chapters[chIndex(b.ch)]; return c ? `<div class="item" data-bm="${b.id}"><button class="del" data-delbm="${b.id}" aria-label="삭제">✕</button><div class="meta">🔖 ${esc(c.label)} · ${fmtDate(b.created)}</div><div><b>${esc(c.title)}</b></div><div class="meta" style="margin-top:4px">${esc(b.snippet)}…</div></div>` : ""; }).join("")
-        : `<p class="empty">아직 책갈피가 없어요.<br>읽던 곳에서 위쪽 🔖 버튼을 누르면<br>그 위치가 저장됩니다.</p>`;
+      body.innerHTML = list.length ? list.map((b) => { const c = book.chapters[chIndex(b.ch)]; return c ? `<div class="item" data-bm="${b.id}"><button class="del" data-delbm="${b.id}" aria-label="${T("del")}">✕</button><div class="meta">🔖 ${esc(c.label)} · ${fmtDate(b.created)}</div><div><b>${esc(c.title)}</b></div><div class="meta" style="margin-top:4px">${esc(b.snippet)}…</div></div>` : ""; }).join("")
+        : `<p class="empty">${T("bmEmpty")}</p>`;
     } else {
       let list = state.highlights.slice().sort((a, b) => chIndex(a.ch) - chIndex(b.ch) || a.start - b.start);
       if (hlFilter === "note") list = list.filter((h) => h.note); else if (hlFilter !== "all") list = list.filter((h) => h.color === hlFilter);
-      const f = `<div class="filter">${[["all", "전체"], ["note", "메모만"], ...COLORS.map((c) => [c, COLOR_NAME[c]])].map(([v, l]) => `<button data-f="${v}" class="${hlFilter === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
-      body.innerHTML = f + (list.length ? list.map((h) => { const c = book.chapters[chIndex(h.ch)]; return c ? `<div class="item" data-hl="${h.id}"><button class="del" data-delhl="${h.id}" aria-label="삭제">✕</button><div class="meta">${esc(c.label)} · ${fmtDate(h.created)}</div><div class="quote ${h.color}">${esc(h.text)}</div>${h.note ? `<div class="memo">✎ ${esc(h.note)}</div>` : ""}</div>` : ""; }).join("")
-        : `<p class="empty">아직 형광펜·메모가 없어요.<br>본문 글자를 길게 눌러(또는 드래그해) 선택하면<br>색을 칠하고 메모를 남길 수 있어요.</p>`);
+      const f = `<div class="filter">${[["all", T("all")], ["note", T("notesOnly")], ...COLORS.map((c) => [c, T(c)])].map(([v, l]) => `<button data-f="${v}" class="${hlFilter === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
+      body.innerHTML = f + (list.length ? list.map((h) => { const c = book.chapters[chIndex(h.ch)]; return c ? `<div class="item" data-hl="${h.id}"><button class="del" data-delhl="${h.id}" aria-label="${T("del")}">✕</button><div class="meta">${esc(c.label)} · ${fmtDate(h.created)}</div><div class="quote ${h.color}">${esc(h.text)}</div>${h.note ? `<div class="memo">✎ ${esc(h.note)}</div>` : ""}</div>` : ""; }).join("")
+        : `<p class="empty">${T("hlEmpty")}</p>`);
     }
   }
   function onDrawerClick(e) {
@@ -319,7 +363,7 @@
     if (t.closest(".tabs button")) { tab = t.closest("button").dataset.tab; renderDrawer(); return; }
     if (t.dataset.f) { hlFilter = t.dataset.f; renderDrawer(); return; }
     if (t.dataset.delbm) { state.bookmarks = state.bookmarks.filter((b) => b.id !== t.dataset.delbm); save(); renderDrawer(); updateBookmarkBtn(); return; }
-    if (t.dataset.delhl) { if (confirm("이 형광펜과 메모를 삭제할까요?")) { state.highlights = state.highlights.filter((h) => h.id !== t.dataset.delhl); save(); if (cur >= 0) repaint(); renderDrawer(); } return; }
+    if (t.dataset.delhl) { if (confirm(T("delHlQ"))) { state.highlights = state.highlights.filter((h) => h.id !== t.dataset.delhl); save(); if (cur >= 0) repaint(); renderDrawer(); } return; }
     const go = t.closest("[data-go]"); if (go) { e.preventDefault(); closeLayers(); render(+go.dataset.go); return; }
     const bm = t.closest("[data-bm]"); if (bm) { const b = state.bookmarks.find((x) => x.id === bm.dataset.bm); closeLayers(); render(chIndex(b.ch), { block: b.block }); return; }
     const hl = t.closest("[data-hl]"); if (hl) { const h = findH(hl.dataset.hl); closeLayers(); render(chIndex(h.ch)); requestAnimationFrame(() => { const m = $(`mark[data-id="${h.id}"]`); if (m) { window.scrollTo(0, m.getBoundingClientRect().top + scrollY - innerHeight / 3); $$(`mark[data-id="${h.id}"]`).forEach((x) => x.classList.add("flash")); } }); }
@@ -327,10 +371,10 @@
 
   /* ---------- 내보내기 / 백업 ---------- */
   function exportText() {
-    const lines = [`[${book.title}] ${book.owner ? book.owner + " 님의 " : ""}독서 기록`, ""];
+    const lines = [book.owner ? T("logTitle", { T: book.title, N: book.owner }) : T("logTitleNoName", { T: book.title }), ""];
     book.chapters.forEach((c) => {
-      const hs = state.highlights.filter((h) => h.ch === c.id).sort((a, b) => a.start - b.start);
-      const bm = state.bookmarks.some((b) => b.ch === c.id);
+      const hs = state.highlights.filter((h) => h.ch === ck(c)).sort((a, b) => a.start - b.start);
+      const bm = state.bookmarks.some((b) => b.ch === ck(c));
       if (!hs.length && !bm) return;
       lines.push(`■ ${c.label} — ${c.title}${bm ? " 🔖" : ""}`);
       hs.forEach((h) => { lines.push(`  “${h.text}”`); if (h.note) lines.push(`    ✎ ${h.note}`); });
@@ -339,26 +383,26 @@
     return lines.join("\n");
   }
   function copyText(t) {
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("복사했어요"), () => {
-      const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("복사했어요"); } catch (e) {} ta.remove();
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(T("copied")), () => {
+      const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast(T("copied")); } catch (e) {} ta.remove();
     });
   }
   function shareNotes() {
     const t = exportText();
-    if (navigator.share) navigator.share({ title: book.title + " 독서 기록", text: t }).catch(() => {});
+    if (navigator.share) navigator.share({ title: book.title, text: t }).catch(() => {});
     else copyText(t);
   }
   function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
-  function backup() { download(`fatemap-${book.id}-기록.json`, JSON.stringify({ book: book.id, at: Date.now(), bookmarks: state.bookmarks, highlights: state.highlights }, null, 1), "application/json"); toast("백업 파일을 저장했어요"); }
+  function backup() { download(`fatemap-${book.id}-기록.json`, JSON.stringify({ book: book.id, at: Date.now(), bookmarks: state.bookmarks, highlights: state.highlights }, null, 1), "application/json"); toast(T("backupSaved")); }
   function restore(file) {
     const fr = new FileReader();
     fr.onload = () => {
       try {
-        const d = JSON.parse(fr.result); if (d.book !== book.id) throw new Error("다른 책의 백업입니다");
+        const d = JSON.parse(fr.result); if (d.book !== book.id) throw new Error(T("otherBook"));
         const ids = new Set(state.highlights.map((h) => h.id)); d.highlights.forEach((h) => ids.has(h.id) || state.highlights.push(h));
         const bids = new Set(state.bookmarks.map((b) => b.ch)); d.bookmarks.forEach((b) => bids.has(b.ch) || state.bookmarks.push(b));
-        save(); if (cur >= 0) repaint(); renderDrawer(); updateBookmarkBtn(); toast("기록을 불러왔어요");
-      } catch (e) { alert("불러오기 실패: " + e.message); }
+        save(); if (cur >= 0) repaint(); renderDrawer(); updateBookmarkBtn(); toast(T("restored"));
+      } catch (e) { alert(T("restoreFail") + e.message); }
     };
     fr.readAsText(file);
   }
@@ -385,15 +429,18 @@
   const sp = { on: false, block: 0, parts: [], part: 0, token: 0 };
   function curSIndex() { const el = blocks()[currentBlockIndex()]; return el ? sIndexOf(el) : 0; }
   function canSpeak() { return !!(synth && window.SpeechSynthesisUtterance); }
-  function koVoice() {
-    const vs = synth.getVoices().filter((v) => /^ko/i.test(v.lang));
+  const ALT_VOICE = { mn: "ru" };                         // 몽골어 음성이 없는 기기가 많아 러시아어(키릴 문자) 음성으로 대신 읽기
+  function voicesFor(l) { return synth.getVoices().filter((v) => String(v.lang).toLowerCase().replace("_", "-").startsWith(l)); }
+  function hasVoice() { return voicesFor(cLang).length > 0; }
+  function pickVoice() {
+    let vs = voicesFor(cLang); if (!vs.length && ALT_VOICE[cLang]) vs = voicesFor(ALT_VOICE[cLang]);
     return vs.find((v) => v.localService && /yuna|sora|google|female|여/i.test(v.name)) || vs.find((v) => v.localService) || vs[0] || null;
   }
   function sBlocks() { const all = blocks(); return all.filter((el) => !all.some((o) => o !== el && o.contains(el))); }   // 겹친 블록은 바깥 것만
   function sIndexOf(el) { const l = sBlocks(); const i = l.findIndex((b) => b === el || b.contains(el)); return i < 0 ? 0 : i; }
   function splitText(t) {
     const out = [];
-    t.split(/\n+/).map((x) => x.replace(/[✓✔✎★☆●○◆◇■□▶►▷→←↑↓※•♥♡🔖]/gu, " ").replace(/\s+/g, " ").trim()).filter(Boolean).join("\n").split(/\n|(?<=[.!?。…”"’)])\s+/).forEach((s) => { while (s.length > 160) { let k = s.lastIndexOf(" ", 160); if (k < 60) k = 160; out.push(s.slice(0, k)); s = s.slice(k).trim(); } if (s) out.push(s); });
+    t.split(/\n+/).map((x) => x.replace(/[✓✔✎★☆●○◆◇■□▶►▷→←↑↓※•♥♡🔖]/gu, " ").replace(/\s+/g, " ").trim()).filter(Boolean).join("\n").split(/\n|(?<=[.!?。…”"’)！？])\s+|(?<=[。！？])/).forEach((s) => { while (s.length > 160) { let k = s.lastIndexOf(" ", 160); if (k < 60) k = 160; out.push(s.slice(0, k)); s = s.slice(k).trim(); } if (s) out.push(s); });
     return out;
   }
   function markSpeaking() {
@@ -411,7 +458,7 @@
       if (sp.parts.length) sp.block++;
       if (sp.block >= list.length) {                                 // 장 끝 → 다음 장으로 이어서
         if (cur < book.chapters.length - 1) { render(cur + 1, { keepSpeech: true }); sp.block = 0; sp.parts = []; sp.part = 0; const t = sp.token; return setTimeout(() => { if (t === sp.token) speakNext(); }, 400); }
-        stopSpeech(); toast("끝까지 읽었어요"); return;
+        stopSpeech(); toast(T("readDone")); return;
       }
       const el = list[sp.block];
       sp.parts = el ? splitText(el.innerText || el.textContent) : []; sp.part = 0;
@@ -419,17 +466,17 @@
       else { sp.parts = [""]; sp.part = 1; }
     }
     const u = new SpeechSynthesisUtterance(sp.parts[sp.part]);
-    const v = koVoice(); if (v) u.voice = v;
-    u.lang = "ko-KR"; u.rate = state.settings.rate || 1;
+    const v = pickVoice(); if (v) u.voice = v;
+    u.lang = v ? v.lang : (window.FateI18n ? FateI18n.tts(cLang) : "ko-KR"); u.rate = state.settings.rate || 1;
     u.onend = () => { if (my !== sp.token) return; sp.part++; speakNext(); };
-    u.onerror = (e) => { if (my !== sp.token || e.error === "interrupted" || e.error === "canceled") return; stopSpeech(); toast("읽기를 멈췄어요"); };
+    u.onerror = (e) => { if (my !== sp.token || e.error === "interrupted" || e.error === "canceled") return; stopSpeech(); toast(T("readStopped")); };
     synth.speak(u);
   }
   function startSpeech(i) {
-    if (!canSpeak()) { toast("이 기기에서는 소리로 듣기를 쓸 수 없어요"); return; }
+    if (!canSpeak()) { toast(T("noTTS")); return; }
     if (cur < 0) { const p = state.pos; render(p.ch >= 0 ? p.ch : 0, p.ch >= 0 ? { y: p.y, keepSpeech: true } : { keepSpeech: true }); return setTimeout(() => startSpeech(curSIndex()), 350); }
     synth.cancel(); sp.token++;
-    if (synth.getVoices().length && !koVoice()) toast("한국어 음성이 없어 기본 음성으로 읽어요");
+    if (synth.getVoices().length && !hasVoice()) toast(T("noVoice", { L: window.FateI18n ? FateI18n.name(cLang) : cLang }));
     Object.assign(sp, { on: true, block: Math.max(0, i), parts: [], part: 0 });
     document.body.classList.add("listening"); $("#player").classList.add("show"); updatePlayer();
     speakNext();
@@ -444,8 +491,8 @@
   function skip(d) { const was = sp.on; pauseSpeech(); sp.block = Math.max(0, Math.min(sBlocks().length - 1, sp.block + d)); markSpeaking(); if (was) { sp.on = true; sp.token++; speakNext(); } }
   function updatePlayer() {
     const pl = $("#player"); if (!pl) return;
-    $("#pl-play").innerHTML = sp.on ? "❚❚<small>멈춤</small>" : "▶<small>계속</small>";
-    $("#pl-rate").innerHTML = `${state.settings.rate || 1}배<small>속도</small>`;
+    $("#pl-play").innerHTML = sp.on ? `❚❚<small>${T("plPause")}</small>` : `▶<small>${T("plResume")}</small>`;
+    $("#pl-rate").innerHTML = `${T("rate", { r: state.settings.rate || 1 })}<small>${T("plSpeed")}</small>`;
   }
   const RATES = [0.8, 1, 1.2, 1.5];
   function onPlayer(e) {
@@ -464,15 +511,42 @@
     if (!on && s.big) s.fs = s.fsNormal || 19;
     s.big = on; applySettings(); save();
     if (cur < 0) render(-1);
-    toast(on ? "큰 글씨 모드를 켰어요" : "보통 글씨로 돌아왔어요");
+    toast(T(on ? "bigOn" : "bigOff"));
+  }
+
+  /* ---------- 언어 ---------- */
+  function viewFor(l) {
+    const tr = l !== "ko" && base.i18n && base.i18n[l];
+    if (!tr || !Array.isArray(tr.chapters) || !tr.chapters.length) return { b: base, lang: "ko" };
+    return { b: Object.assign({}, base, tr, { chapters: tr.chapters }), lang: l };
+  }
+  function renderLangs() {
+    const box = $("#set-lang"); if (!box || !window.FateI18n) return;
+    const has = (l) => l === "ko" || !!(base.i18n && base.i18n[l]);
+    box.innerHTML = FateI18n.LANGS.map(([c, n]) => `<button data-l="${c}" class="${c === L() ? "on" : ""}${has(c) ? "" : " nt"}" lang="${c}">${esc(n)}</button>`).join("");
+  }
+  function applyLang(silent) {
+    const v = viewFor(L());
+    book = v.b; cLang = v.lang;
+    document.documentElement.dataset.clang = cLang;
+    if (window.FateI18n) FateI18n.apply();
+    renderLangs(); updatePlayer();
+    document.title = `${book.title}${book.owner ? " · " + book.owner : ""} | FateMap`;
+    if (!silent && L() !== cLang) toast(T("notTranslated", { L: FateI18n.name(L()) }));
+  }
+  function setLang(l) {
+    if (!window.FateI18n || l === L()) return;
+    stopSpeech(); FateI18n.setLang(l); applyLang(false); takeSnap();
+    if (opt.onLang) opt.onLang(l);
+    render(cur, cur >= 0 ? { y: state.pos.y } : {});
   }
 
   /* ---------- 초기화 ---------- */
   function init(b, options) {
-    book = b; opt = options || {}; KEY = opt.storageKey || "fatemap-ebook:" + book.id; state = load();
+    base = book = b; opt = options || {}; KEY = opt.storageKey || "fatemap-ebook:" + b.id; state = load();
+    applyLang(true);
     takeSnap();
     if (state.settings.theme === "sepia") state.settings.theme = "hanji";
-    document.title = `${book.title}${book.owner ? " · " + book.owner + " 님" : ""} | 훼이맵 전자책`;
     applySettings();
 
     document.addEventListener("selectionchange", onSelectionChange);
@@ -486,7 +560,7 @@
       const m = t.closest && t.closest("mark.hl");
       if (m && getSelection().isCollapsed) { editingId = m.dataset.id; const h = findH(editingId); showToolbar(m.getBoundingClientRect(), "edit", h); e.stopPropagation(); return; }
       const op = t.closest && t.closest("#page [data-open]");
-      if (op) { const w = op.dataset.open; if (w === "set") openLayer($("#settings")); else if (w === "big") setBig(!state.settings.big); else if (w === "listen") startSpeech(0); else { tab = "toc"; renderDrawer(); openLayer($("#drawer")); } return; }
+      if (op) { const w = op.dataset.open; if (w === "set") openLayer($("#settings")); else if (w === "big") setBig(!state.settings.big); else if (w === "listen") startSpeech(0); else if (w === "lang") { openLayer($("#settings")); } else { tab = "toc"; renderDrawer(); openLayer($("#drawer")); } return; }
       if (t.closest && t.closest("#page [data-resume]")) { const p = state.pos; render(p.ch >= 0 ? p.ch : 0, p.ch >= 0 ? { y: p.y } : {}); return; }
       const go = t.closest && t.closest("#page [data-go]"); if (go) { render(+go.dataset.go); return; }
       if (!t.closest("#hl-toolbar") && getSelection().isCollapsed) {
@@ -512,6 +586,7 @@
     $("#fs-minus").onclick = () => { state.settings.fs = Math.max(13, state.settings.fs - 1); applySettings(); save(); };
     $("#fs-plus").onclick = () => { state.settings.fs = Math.min(34, state.settings.fs + 1); applySettings(); save(); };
     $("#set-big").onclick = (e) => { const v = e.target.dataset.v; if (v) setBig(v === "on"); };
+    $("#set-lang").onclick = (e) => { const b = e.target.closest("[data-l]"); if (b) setLang(b.dataset.l); };
     $("#set-rate").onclick = (e) => { const v = e.target.dataset.v; if (v) { state.settings.rate = +v; applySettings(); save(); updatePlayer(); } };
     $("#bb-listen").onclick = () => { if (document.body.classList.contains("listening")) stopSpeech(); else startSpeech(curSIndex()); };
     $("#player").addEventListener("click", onPlayer);
