@@ -1,0 +1,14 @@
+{
+  "name": "훼이맵 프리미엄 리포트",
+  "short_name": "훼이맵 리포트",
+  "description": "형광펜·메모·책갈피가 되는 나만의 운명 지도 전자책",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF9FD",
+  "theme_color": "#FBF9FD",
+  "lang": "ko",
+  "icons": [
+    { "src": "../img/logo-sm.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,371 @@
+/* 훼이맵 전자책 리더 — 형광펜 · 메모 · 책갈피 · 목차 · 글자 크기 · 테마
+   모든 기록은 이 기기의 브라우저(localStorage)에만 저장됩니다. */
+(function () {
+  "use strict";
+
+  const COLORS = ["yellow", "pink", "green", "blue"];
+  const COLOR_NAME = { yellow: "노랑", pink: "분홍", green: "초록", blue: "파랑" };
+  const BLOCK_SEL = "p, h3, h4, li, blockquote, tr, .box, .area, .month, .qa, .oil, .hcard, .point";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const fmtDate = (t) => { const d = new Date(t); return `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+
+  let book, KEY, state, cur = -1; // -1 = 표지
+  let pendingRange = null, editingId = null, lastColor = "yellow";
+
+  /* ---------- 저장 ---------- */
+  function load() {
+    const def = { pos: { ch: -1, y: 0 }, bookmarks: [], highlights: [], settings: { fs: 17, theme: "light", font: "sans" } };
+    try { const s = JSON.parse(localStorage.getItem(KEY)); return s ? Object.assign(def, s, { settings: Object.assign(def.settings, s.settings || {}) }) : def; }
+    catch (e) { return def; }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast("저장 공간이 부족합니다"); } }
+
+  /* ---------- 공통 UI ---------- */
+  let toastTimer;
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800); }
+  function openLayer(el) { $("#scrim").classList.add("show"); el.classList.add("show"); }
+  function closeLayers() { $$(".drawer.show, .sheet.show").forEach((e) => e.classList.remove("show")); $("#scrim").classList.remove("show"); }
+
+  function applySettings() {
+    const s = state.settings;
+    document.documentElement.style.setProperty("--fs", s.fs + "px");
+    document.documentElement.dataset.theme = s.theme;
+    document.documentElement.dataset.font = s.font;
+    $$("#set-theme button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.theme));
+    $$("#set-font button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.font));
+    $("#fs-val").textContent = s.fs;
+    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = s.theme === "dark" ? "#15162A" : s.theme === "sepia" ? "#F4ECDD" : "#FBF9FD";
+  }
+
+  /* ---------- 렌더링 ---------- */
+  const EMBLEM = `<svg class="emblem" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="none" stroke="#D4A537" stroke-width="3"/><circle cx="60" cy="60" r="52" fill="none" stroke="#E9CF8A" stroke-width="1"/><circle cx="60" cy="60" r="45" fill="none" stroke="#E2B84E" stroke-width="2.4" stroke-dasharray="4 5"/><circle cx="60" cy="60" r="34" fill="#FBF3DF" stroke="#C99A2E" stroke-width="2"/><path d="M60 26a34 34 0 0 0 0 68a17 17 0 0 0 0-34a17 17 0 0 1 0-34z" fill="#D4A537"/><circle cx="60" cy="77" r="4.5" fill="#D4A537"/><circle cx="60" cy="43" r="5" fill="#fff"/><g stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M60 33v-3M60 56v-3M50 43h-3M73 43h-3M53 36l-2-2M69 52l-2-2M53 50l-2 2M69 34l-2 2"/></g></svg>`;
+
+  function renderCover() {
+    return `<section class="chapter cover">
+      <p class="tag-en">When the whole universe pays attention to me…</p><p class="tag-ko">온 우주가 나를 주목할 때…</p>
+      ${EMBLEM}
+      <p class="brand">Fate Map</p><h1>${esc(book.title)}</h1><div class="sub">${esc(book.subtitle || "")}</div>
+      <p class="who">${esc(book.ownerLine || "")}</p><p class="birth">${esc(book.birthLine || "")}</p>
+      ${book.topic ? `<span class="topic">${esc(book.topic)}</span>` : ""}
+      <div><button class="start-btn" data-resume="1">${state.pos.ch >= 0 ? "이어 읽기 →" : "읽기 시작 →"}</button></div>
+      <p class="install-tip">💡 휴대폰에서 <b>공유 → 홈 화면에 추가</b>를 누르면 앱처럼 바로 열 수 있어요.<br>글자를 길게 눌러 선택하면 형광펜과 메모를 남길 수 있습니다.</p>
+      <p class="contact">${esc(book.contact || "")}</p>
+    </section>`;
+  }
+
+  function render(ch, opts = {}) {
+    hideToolbar();
+    cur = Math.max(-1, Math.min(ch, book.chapters.length - 1));
+    const page = $("#page");
+    if (cur === -1) {
+      page.innerHTML = renderCover();
+      $("#title").textContent = book.title;
+    } else {
+      const c = book.chapters[cur];
+      const prev = cur > 0 ? book.chapters[cur - 1] : null, next = book.chapters[cur + 1];
+      page.innerHTML = `<article class="chapter" data-ch="${cur}">
+          <span class="label">${esc(c.label)}</span><h2>${esc(c.title)}</h2>
+          <div class="content">${c.html}</div>
+        </article>
+        <nav class="chapter-nav">
+          <button class="prev" data-go="${cur - 1}"><small>← 이전</small>${prev ? esc(prev.title) : "표지"}</button>
+          <button class="next" data-go="${cur + 1}" ${next ? "" : "disabled"}><small>다음 →</small>${next ? esc(next.title) : ""}</button>
+        </nav>`;
+      $("#title").textContent = c.label;
+      paintHighlights();
+    }
+    updateBookmarkBtn();
+    if (opts.block != null) scrollToBlock(opts.block);
+    else if (opts.y != null) requestAnimationFrame(() => window.scrollTo(0, opts.y * (document.documentElement.scrollHeight - innerHeight)));
+    else window.scrollTo(0, 0);
+    if (cur >= 0) { state.pos = { ch: cur, y: opts.y || 0 }; save(); }
+    updateProgress();
+    showBars();
+  }
+
+  function contentEl() { return $("#page .content"); }
+
+  /* ---------- 형광펜 ---------- */
+  function textOffset(root, node, offset) {
+    const r = document.createRange(); r.setStart(root, 0); r.setEnd(node, offset); return r.toString().length;
+  }
+  function paintHighlights() {
+    const root = contentEl(); if (!root) return;
+    const list = state.highlights.filter((h) => h.ch === book.chapters[cur].id).sort((a, b) => a.start - b.start);
+    list.forEach((h) => wrapRange(root, h));
+  }
+  function wrapRange(root, h) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = []; let pos = 0, n;
+    while ((n = walker.nextNode())) { const len = n.nodeValue.length; if (pos + len > h.start && pos < h.end) nodes.push([n, pos]); pos += len; if (pos >= h.end) break; }
+    nodes.forEach(([node, p]) => {
+      const s = Math.max(0, h.start - p), e = Math.min(node.nodeValue.length, h.end - p);
+      if (e <= s || !node.nodeValue.slice(s, e).trim()) return;
+      let target = node;
+      if (s > 0) target = target.splitText(s);
+      if (e - s < target.nodeValue.length) target.splitText(e - s);
+      const m = document.createElement("mark");
+      m.className = `hl ${h.color}${h.note ? " has-note" : ""}`; m.dataset.id = h.id;
+      if (h.note) m.title = h.note;
+      target.parentNode.insertBefore(m, target); m.appendChild(target);
+    });
+  }
+  function repaint() { const y = scrollY; const root = contentEl(); if (!root) return; root.innerHTML = book.chapters[cur].html; paintHighlights(); window.scrollTo(0, y); }
+
+  function selectionInfo() {
+    const sel = getSelection(); const root = contentEl();
+    if (!root || !sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
+    const r = sel.getRangeAt(0);
+    if (!root.contains(r.commonAncestorContainer)) return null;
+    let start = textOffset(root, r.startContainer, r.startOffset), end = textOffset(root, r.endContainer, r.endOffset);
+    const text = r.toString();
+    // 앞뒤 공백 제거
+    const lead = text.length - text.trimStart().length, trail = text.length - text.trimEnd().length;
+    start += lead; end -= trail;
+    if (end - start < 1) return null;
+    return { start, end, text: text.trim().replace(/\s+/g, " "), rect: r.getBoundingClientRect() };
+  }
+
+  function addHighlight(info, color) {
+    const h = { id: uid(), ch: book.chapters[cur].id, start: info.start, end: info.end, text: info.text, color, note: "", created: Date.now() };
+    state.highlights.push(h); save(); lastColor = color;
+    getSelection().removeAllRanges(); repaint(); return h;
+  }
+
+  /* 툴바 */
+  function showToolbar(rect, mode, h) {
+    const tb = $("#hl-toolbar");
+    tb.dataset.mode = mode;
+    $$(".swatch", tb).forEach((s) => s.classList.toggle("active", !!h && s.dataset.c === h.color));
+    $("#tb-del").hidden = mode !== "edit";
+    $("#tb-copy").hidden = mode !== "new";
+    tb.classList.add("show");
+    const w = tb.offsetWidth, hgt = tb.offsetHeight;
+    const touch = matchMedia("(pointer:coarse)").matches;
+    let top = touch ? rect.bottom + scrollY + 14 : rect.top + scrollY - hgt - 10;
+    if (!touch && rect.top < hgt + 70) top = rect.bottom + scrollY + 10;
+    let left = rect.left + scrollX + rect.width / 2 - w / 2;
+    left = Math.max(8, Math.min(left, innerWidth - w - 8));
+    tb.style.top = top + "px"; tb.style.left = left + "px";
+  }
+  function hideToolbar() { const tb = $("#hl-toolbar"); if (tb) tb.classList.remove("show"); editingId = null; pendingRange = null; }
+
+  let selTimer;
+  function onSelectionChange() {
+    clearTimeout(selTimer);
+    selTimer = setTimeout(() => {
+      const info = selectionInfo();
+      if (info) { pendingRange = info; editingId = null; showToolbar(info.rect, "new"); }
+      else if ($("#hl-toolbar").dataset.mode === "new") hideToolbar();
+    }, 180);
+  }
+
+  function onToolbar(e) {
+    const btn = e.target.closest("button"); if (!btn) return;
+    const mode = $("#hl-toolbar").dataset.mode;
+    if (btn.classList.contains("swatch")) {
+      const c = btn.dataset.c;
+      if (mode === "new" && pendingRange) { addHighlight(pendingRange, c); toast(`${COLOR_NAME[c]} 형광펜을 칠했어요`); }
+      else if (mode === "edit") { const h = findH(editingId); if (h) { h.color = c; lastColor = c; save(); repaint(); } }
+      hideToolbar();
+    } else if (btn.id === "tb-note") {
+      let h = mode === "edit" ? findH(editingId) : (pendingRange ? addHighlight(pendingRange, lastColor) : null);
+      hideToolbar(); if (h) openNote(h.id);
+    } else if (btn.id === "tb-del") {
+      state.highlights = state.highlights.filter((x) => x.id !== editingId); save(); repaint(); hideToolbar(); toast("형광펜을 지웠어요");
+    } else if (btn.id === "tb-copy") {
+      const t = pendingRange && pendingRange.text; if (t) copyText(t); getSelection().removeAllRanges(); hideToolbar();
+    }
+  }
+  const findH = (id) => state.highlights.find((x) => x.id === id);
+
+  /* 메모 시트 */
+  function openNote(id) {
+    const h = findH(id); if (!h) return;
+    const sh = $("#note-sheet"); sh.dataset.id = id;
+    $(".quote", sh).className = "quote " + h.color; $(".quote", sh).textContent = h.text;
+    $("textarea", sh).value = h.note || "";
+    openLayer(sh); setTimeout(() => $("textarea", sh).focus(), 250);
+  }
+  function saveNote() {
+    const sh = $("#note-sheet"); const h = findH(sh.dataset.id);
+    if (h) { h.note = $("textarea", sh).value.trim(); h.edited = Date.now(); save(); if (book.chapters[cur] && book.chapters[cur].id === h.ch) repaint(); toast(h.note ? "메모를 저장했어요" : "메모를 비웠어요"); }
+    closeLayers();
+  }
+
+  /* ---------- 책갈피 ---------- */
+  function blocks() { const r = contentEl(); return r ? $$(BLOCK_SEL, r) : []; }
+  function currentBlockIndex() {
+    const list = blocks(); const top = 70;
+    for (let i = 0; i < list.length; i++) { const b = list[i].getBoundingClientRect(); if (b.bottom > top) return i; }
+    return 0;
+  }
+  function scrollToBlock(i) {
+    requestAnimationFrame(() => { const el = blocks()[i]; if (el) { window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 80); el.style.transition = "background .6s"; el.style.background = "var(--gold-soft)"; setTimeout(() => (el.style.background = ""), 1200); } });
+  }
+  function chapterBookmark() { return cur >= 0 ? state.bookmarks.find((b) => b.ch === book.chapters[cur].id) : null; }
+  function updateBookmarkBtn() { const b = $("#btn-bookmark"); b.classList.toggle("on", !!chapterBookmark()); b.style.visibility = cur < 0 ? "hidden" : "visible"; }
+  function toggleBookmark() {
+    if (cur < 0) return;
+    const ex = chapterBookmark();
+    if (ex) { state.bookmarks = state.bookmarks.filter((b) => b !== ex); toast("책갈피를 뺐어요"); }
+    else {
+      const i = currentBlockIndex(); const el = blocks()[i];
+      state.bookmarks.push({ id: uid(), ch: book.chapters[cur].id, block: i, snippet: el ? el.textContent.trim().replace(/\s+/g, " ").slice(0, 60) : "", created: Date.now() });
+      toast("🔖 책갈피를 끼웠어요");
+    }
+    save(); updateBookmarkBtn();
+  }
+
+  /* ---------- 서랍(목차·책갈피·형광펜) ---------- */
+  let tab = "toc", hlFilter = "all";
+  const chIndex = (id) => book.chapters.findIndex((c) => c.id === id);
+  function renderDrawer() {
+    $$(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+    const body = $("#tab-body");
+    $("#export-bar").hidden = tab === "toc";
+    if (tab === "toc") {
+      body.innerHTML = `<nav class="toc"><a href="#" data-go="-1" class="${cur === -1 ? "cur" : ""}"><small>COVER</small>표지</a>` +
+        book.chapters.map((c, i) => {
+          const nh = state.highlights.filter((h) => h.ch === c.id).length, bm = state.bookmarks.some((b) => b.ch === c.id);
+          return `<a href="#" data-go="${i}" class="${i === cur ? "cur" : ""}"><span class="mk">${bm ? "🔖" : ""}${nh ? " ✎" + nh : ""}</span><small>${esc(c.label)}</small>${esc(c.title)}</a>`;
+        }).join("") + `</nav>`;
+    } else if (tab === "bm") {
+      const list = state.bookmarks.slice().sort((a, b) => chIndex(a.ch) - chIndex(b.ch) || a.block - b.block);
+      body.innerHTML = list.length ? list.map((b) => { const c = book.chapters[chIndex(b.ch)]; return c ? `<div class="item" data-bm="${b.id}"><button class="del" data-delbm="${b.id}" aria-label="삭제">✕</button><div class="meta">🔖 ${esc(c.label)} · ${fmtDate(b.created)}</div><div><b>${esc(c.title)}</b></div><div class="meta" style="margin-top:4px">${esc(b.snippet)}…</div></div>` : ""; }).join("")
+        : `<p class="empty">아직 책갈피가 없어요.<br>읽던 곳에서 위쪽 🔖 버튼을 누르면<br>그 위치가 저장됩니다.</p>`;
+    } else {
+      let list = state.highlights.slice().sort((a, b) => chIndex(a.ch) - chIndex(b.ch) || a.start - b.start);
+      if (hlFilter === "note") list = list.filter((h) => h.note); else if (hlFilter !== "all") list = list.filter((h) => h.color === hlFilter);
+      const f = `<div class="filter">${[["all", "전체"], ["note", "메모만"], ...COLORS.map((c) => [c, COLOR_NAME[c]])].map(([v, l]) => `<button data-f="${v}" class="${hlFilter === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
+      body.innerHTML = f + (list.length ? list.map((h) => { const c = book.chapters[chIndex(h.ch)]; return c ? `<div class="item" data-hl="${h.id}"><button class="del" data-delhl="${h.id}" aria-label="삭제">✕</button><div class="meta">${esc(c.label)} · ${fmtDate(h.created)}</div><div class="quote ${h.color}">${esc(h.text)}</div>${h.note ? `<div class="memo">✎ ${esc(h.note)}</div>` : ""}</div>` : ""; }).join("")
+        : `<p class="empty">아직 형광펜·메모가 없어요.<br>본문 글자를 길게 눌러(또는 드래그해) 선택하면<br>색을 칠하고 메모를 남길 수 있어요.</p>`);
+    }
+  }
+  function onDrawerClick(e) {
+    const t = e.target;
+    if (t.closest(".tabs button")) { tab = t.closest("button").dataset.tab; renderDrawer(); return; }
+    if (t.dataset.f) { hlFilter = t.dataset.f; renderDrawer(); return; }
+    if (t.dataset.delbm) { state.bookmarks = state.bookmarks.filter((b) => b.id !== t.dataset.delbm); save(); renderDrawer(); updateBookmarkBtn(); return; }
+    if (t.dataset.delhl) { if (confirm("이 형광펜과 메모를 삭제할까요?")) { state.highlights = state.highlights.filter((h) => h.id !== t.dataset.delhl); save(); if (cur >= 0) repaint(); renderDrawer(); } return; }
+    const go = t.closest("[data-go]"); if (go) { e.preventDefault(); closeLayers(); render(+go.dataset.go); return; }
+    const bm = t.closest("[data-bm]"); if (bm) { const b = state.bookmarks.find((x) => x.id === bm.dataset.bm); closeLayers(); render(chIndex(b.ch), { block: b.block }); return; }
+    const hl = t.closest("[data-hl]"); if (hl) { const h = findH(hl.dataset.hl); closeLayers(); render(chIndex(h.ch)); requestAnimationFrame(() => { const m = $(`mark[data-id="${h.id}"]`); if (m) { window.scrollTo(0, m.getBoundingClientRect().top + scrollY - innerHeight / 3); $$(`mark[data-id="${h.id}"]`).forEach((x) => x.classList.add("flash")); } }); }
+  }
+
+  /* ---------- 내보내기 / 백업 ---------- */
+  function exportText() {
+    const lines = [`[${book.title}] ${book.owner ? book.owner + " 님의 " : ""}독서 기록`, ""];
+    book.chapters.forEach((c) => {
+      const hs = state.highlights.filter((h) => h.ch === c.id).sort((a, b) => a.start - b.start);
+      const bm = state.bookmarks.some((b) => b.ch === c.id);
+      if (!hs.length && !bm) return;
+      lines.push(`■ ${c.label} — ${c.title}${bm ? " 🔖" : ""}`);
+      hs.forEach((h) => { lines.push(`  “${h.text}”`); if (h.note) lines.push(`    ✎ ${h.note}`); });
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+  function copyText(t) {
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("복사했어요"), () => {
+      const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("복사했어요"); } catch (e) {} ta.remove();
+    });
+  }
+  function shareNotes() {
+    const t = exportText();
+    if (navigator.share) navigator.share({ title: book.title + " 독서 기록", text: t }).catch(() => {});
+    else copyText(t);
+  }
+  function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+  function backup() { download(`fatemap-${book.id}-기록.json`, JSON.stringify({ book: book.id, at: Date.now(), bookmarks: state.bookmarks, highlights: state.highlights }, null, 1), "application/json"); toast("백업 파일을 저장했어요"); }
+  function restore(file) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const d = JSON.parse(fr.result); if (d.book !== book.id) throw new Error("다른 책의 백업입니다");
+        const ids = new Set(state.highlights.map((h) => h.id)); d.highlights.forEach((h) => ids.has(h.id) || state.highlights.push(h));
+        const bids = new Set(state.bookmarks.map((b) => b.ch)); d.bookmarks.forEach((b) => bids.has(b.ch) || state.bookmarks.push(b));
+        save(); if (cur >= 0) repaint(); renderDrawer(); updateBookmarkBtn(); toast("기록을 불러왔어요");
+      } catch (e) { alert("불러오기 실패: " + e.message); }
+    };
+    fr.readAsText(file);
+  }
+
+  /* ---------- 스크롤 · 진행률 ---------- */
+  function updateProgress() {
+    const n = book.chapters.length + 1, max = document.documentElement.scrollHeight - innerHeight;
+    const f = max > 0 ? Math.min(1, scrollY / max) : 1;
+    $("#progress").style.width = ((cur + 1 + f) / n) * 100 + "%";
+  }
+  function showBars() { $(".topbar").classList.remove("hide"); $(".bottombar").classList.remove("hide"); }
+  let lastY = 0, saveTimer;
+  function onScroll() {
+    const y = scrollY;
+    if (y > lastY + 12 && y > 80 && !$("#hl-toolbar").classList.contains("show")) { $(".topbar").classList.add("hide"); $(".bottombar").classList.add("hide"); }
+    else if (y < lastY - 12 || y + innerHeight >= document.documentElement.scrollHeight - 4) showBars();
+    lastY = y; updateProgress();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { const max = document.documentElement.scrollHeight - innerHeight; state.pos = { ch: cur, y: max > 0 ? y / max : 0 }; save(); }, 300);
+  }
+
+  /* ---------- 초기화 ---------- */
+  function init(b) {
+    book = b; KEY = "fatemap-ebook:" + book.id; state = load();
+    document.title = `${book.title}${book.owner ? " · " + book.owner + " 님" : ""} | 훼이맵 전자책`;
+    applySettings();
+
+    document.addEventListener("selectionchange", onSelectionChange);
+    const tb = $("#hl-toolbar");
+    tb.addEventListener("pointerdown", (e) => e.preventDefault());
+    tb.addEventListener("mousedown", (e) => e.preventDefault());
+    tb.addEventListener("click", onToolbar);
+
+    document.addEventListener("click", (e) => {
+      const t = e.target;
+      const m = t.closest && t.closest("mark.hl");
+      if (m && getSelection().isCollapsed) { editingId = m.dataset.id; const h = findH(editingId); showToolbar(m.getBoundingClientRect(), "edit", h); e.stopPropagation(); return; }
+      if (t.closest && t.closest("#page [data-resume]")) { const p = state.pos; render(p.ch >= 0 ? p.ch : 0, p.ch >= 0 ? { y: p.y } : {}); return; }
+      const go = t.closest && t.closest("#page [data-go]"); if (go) { render(+go.dataset.go); return; }
+      if (!t.closest("#hl-toolbar") && getSelection().isCollapsed) {
+        if ($("#hl-toolbar").classList.contains("show")) hideToolbar();
+        else if (t.closest("#page") && !t.closest("button, a")) { $(".topbar").classList.toggle("hide"); $(".bottombar").classList.toggle("hide"); }
+      }
+    });
+
+    $("#btn-menu").onclick = $("#bb-toc").onclick = () => { tab = "toc"; renderDrawer(); openLayer($("#drawer")); };
+    $("#bb-notes").onclick = () => { tab = "hl"; renderDrawer(); openLayer($("#drawer")); };
+    $("#bb-bm").onclick = () => { tab = "bm"; renderDrawer(); openLayer($("#drawer")); };
+    $("#btn-bookmark").onclick = toggleBookmark;
+    $("#btn-settings").onclick = $("#bb-set").onclick = () => openLayer($("#settings"));
+    $("#scrim").onclick = closeLayers;
+    $("#drawer").addEventListener("click", onDrawerClick);
+    $("#ex-share").onclick = shareNotes;
+    $("#ex-backup").onclick = backup;
+    $("#ex-restore").onclick = () => $("#restore-file").click();
+    $("#restore-file").onchange = (e) => { if (e.target.files[0]) restore(e.target.files[0]); e.target.value = ""; };
+    $("#note-save").onclick = saveNote;
+    $("#note-cancel").onclick = closeLayers;
+
+    $("#fs-minus").onclick = () => { state.settings.fs = Math.max(13, state.settings.fs - 1); applySettings(); save(); };
+    $("#fs-plus").onclick = () => { state.settings.fs = Math.min(28, state.settings.fs + 1); applySettings(); save(); };
+    $("#set-theme").onclick = (e) => { const v = e.target.dataset.v; if (v) { state.settings.theme = v; applySettings(); save(); } };
+    $("#set-font").onclick = (e) => { const v = e.target.dataset.v; if (v) { state.settings.font = v; applySettings(); save(); } };
+
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("keydown", (e) => {
+      if (e.target.matches("textarea, input")) return;
+      if (e.key === "ArrowRight" && cur < book.chapters.length - 1) render(cur + 1);
+      else if (e.key === "ArrowLeft" && cur > -1) render(cur - 1);
+      else if (e.key === "Escape") { closeLayers(); hideToolbar(); }
+    });
+    addEventListener("resize", hideToolbar);
+
+    // 마지막 읽던 곳 → 표지에서 "이어 읽기" 버튼 제공
+    render(-1);
+  }
+
+  window.FateReader = { init };
+})();
