@@ -85,12 +85,6 @@
 
   /* ---------- 렌더링 ---------- */
   const SEASON_DEFAULT = [["1~5월", "봄 다지기"], ["6~7월", "여름 식히기"], ["8~10월", "가을 채우기"], ["11~12월", "겨울 충전"]];
-  function sealChars(name) {
-    const n = Array.from(String(name || "").replace(/\s/g, "")).slice(0, 3);
-    if (n.length === 3) return [n[2], n[0], "님", n[1]];      // 오른쪽 세로줄부터: 홍길 / 동님
-    if (n.length === 2) return ["님", n[0], "印", n[1]];
-    return ["之", n[0] || "훼", "印", "맵"];
-  }
   function currentSeason() {
     const m = new Date().getMonth() + 1;
     return m <= 5 ? 0 : m <= 7 ? 1 : m <= 10 ? 2 : 3;
@@ -143,12 +137,12 @@
     const year = book.year || (String(book.title).match(/20\d\d/) || [""])[0];
     return `<section class="cover">
       <div class="cover-top">
-        ${opt.back ? `<a href="${esc(opt.back.href)}"><svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${esc(opt.back.label)}</a>` : `<span class="brand">FATE MAP DIARY</span>`}
+        ${opt.back ? `<a href="${esc(opt.back.href)}"><svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${esc(opt.back.label)}</a>` : `<span class="brand"><i class="logo"></i>FATE MAP DIARY</span>`}
         <span>${opt.offlineLabel ? `<svg class="ico" style="width:14px;height:14px;stroke:#A9D4C2;stroke-width:2.4" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>${esc(opt.offlineLabel)}` : ""}</span>
       </div>
       <div class="cover-head">
         <p class="year">${esc(year)}</p>
-        <div class="seal" role="img" aria-label="${esc(T("sealLabel", { N: book.owner || "" }))}">${sealChars(base.owner).map((c) => `<span>${esc(c)}</span>`).join("")}</div>
+        <div class="seal" role="img" aria-label="${esc(T("sealLabel", { N: book.owner || "" }))}"></div>
       </div>
       <h1>${book.owner ? T("coverTitle", { N: esc(book.owner), T: esc(book.diaryTitle || book.title) }) : esc(book.diaryTitle || book.title)}</h1>
       <p class="tagline">${esc(book.tagline || book.topic || "")}</p>
@@ -157,7 +151,7 @@
       <button class="start-btn" data-resume="1"><span>${T(resumed ? "resume" : "start")}</span><small>${resumed ? esc((book.chapters[state.pos.ch] || {}).label || "") + " · " + pct + "%" : T("chapters", { n: book.chapters.length })}</small></button>
       <div class="cover-prog"><i style="width:${pct}%"></i></div>
       <div class="cover-btns"><button data-open="toc">${T("tocBtn")}</button><button data-open="listen">${T("listenBtn")}</button><button data-open="big">${T(state.settings.big ? "bigOffBtn" : "bigBtn")} <b style="font-size:21px">${L() === "ko" ? "가" : "A"}</b></button><button data-open="lang" class="lang-btn">🌐 ${esc(window.FateI18n ? FateI18n.name(L()) : "")}</button></div>
-      <p class="foot">${T("foot")}<br>${esc(book.counselor || "FateMap")}</p>
+      <p class="foot"><i class="logo"></i>${T("foot")}<br>${esc(book.counselor || "FateMap")}</p>
     </section>`;
   }
 

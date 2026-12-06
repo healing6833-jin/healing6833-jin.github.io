@@ -8,7 +8,9 @@
 만든 HTML 파일 하나만 고객에게 보내면(카카오톡·이메일 첨부) 인터넷이 없어도
 휴대폰·PC 브라우저에서 열리고, 형광펜·메모·책갈피가 그 기기에 저장됩니다.
 """
+import base64
 import pathlib
+import re
 import sys
 
 here = pathlib.Path(__file__).resolve().parent
@@ -23,6 +25,9 @@ def main():
     css = (here / "reader.css").read_text(encoding="utf-8")
     js = (here / "i18n.js").read_text(encoding="utf-8") + "\n" + (here / "reader.js").read_text(encoding="utf-8")
     data = src.read_text(encoding="utf-8")
+    # 직인·로고 이미지를 CSS 안에 넣어 파일 하나로도 보이게 합니다.
+    css = re.sub(r"url\((img/[\w.-]+\.png)\)",
+                 lambda m: "url(data:image/png;base64," + base64.b64encode((here / m.group(1)).read_bytes()).decode() + ")", css)
 
     html = html.replace('<link rel="stylesheet" href="reader.css">', "")
     html = html.replace('<link rel="manifest" href="manifest.webmanifest">', "")

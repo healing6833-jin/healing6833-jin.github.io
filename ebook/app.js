@@ -23,7 +23,7 @@
   }
   page.addEventListener("click", (e) => { const b = e.target.closest(".shelf-langs [data-l]"); if (b) { FateI18n.setLang(b.dataset.l); location.reload(); } });
   function shell(html) { document.body.classList.add("on-cover"); page.innerHTML = `<section class="shelf">${html}</section>`; }
-  const TOP = `<p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.2em;color:#A9D4C2">FATE MAP DIARY</p>`;
+  const TOP = `<p class="brand-top"><i class="logo"></i>FATE MAP DIARY</p>`;
 
   /* 샘플 */
   function demo(name) {

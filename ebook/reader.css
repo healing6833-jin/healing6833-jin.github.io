@@ -94,7 +94,12 @@ html[data-theme="dark"] .box.warn{background:#3A2A28}
 .cover-top a,.cover-top span{color:#C9D6E6;text-decoration:none;display:flex;align-items:center;gap:5px}
 .cover-head{display:flex;justify-content:space-between;align-items:flex-start;margin-top:26px}
 .cover .year{margin:0;font-size:92px;font-weight:700;line-height:.9;letter-spacing:-.03em}
-.seal{width:74px;height:74px;flex-shrink:0;margin-top:6px;background:#B23A2A;border-radius:8px;transform:rotate(-4deg);display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;padding:7px;color:#FBEDE6;font-family:"Song Myung",serif;font-size:25px;line-height:1;box-shadow:inset 0 0 0 2px #C9564A}
+.seal{width:96px;height:96px;flex-shrink:0;margin-top:4px;background:#F4ECDC url(img/seal.png) center/86% no-repeat;border-radius:3px;transform:rotate(-3deg);box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(160,120,80,.25)}
+.logo{display:inline-block;width:26px;height:26px;flex-shrink:0;background:url(img/logo.png) center/contain no-repeat;vertical-align:middle}
+.cover-top .brand{display:flex;align-items:center;gap:8px}
+.brand-top{margin:0;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.2em;color:#A9D4C2}
+.cover .foot .logo{display:block;width:46px;height:46px;margin:0 auto 10px}
+.content .sign::after{content:"";display:inline-block;width:48px;height:48px;margin-left:10px;vertical-align:middle;background:url(img/seal.png) center/contain no-repeat;transform:rotate(-4deg);opacity:.9}
 .cover h1{margin:16px 0 0;font-family:"Gowun Dodum",sans-serif;font-weight:400;font-size:27px;line-height:1.4}
 .cover .tagline{margin:10px 0 0;font-size:15px;color:#C9D6E6;line-height:1.6}
 .seasons{margin-top:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
