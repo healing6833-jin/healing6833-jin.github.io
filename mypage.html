@@ -28,7 +28,7 @@
       <a href="#profile"><span class="num">1</span>나의 프로필</a>
       <a href="#cards"><span class="num">2</span>나의 향기카드</a>
       <a href="#assess"><span class="num">3</span>향기 성향 진단 결과</a>
-      <a href="#reports"><span class="num">4</span>나의 향기 리포트</a>
+      <a href="#reports"><span class="num">4</span>내 서재 · 리포트</a>
       <a href="#recommend"><span class="num">5</span>맞춤 에센셜오일 추천</a>
       <a href="#bookings"><span class="num">6</span>상담 신청·예약 내역</a>
       <a href="#classes"><span class="num">7</span>클래스 참여 기록</a>
@@ -54,7 +54,7 @@
     </section>
 
     <section class="my-sec" id="reports">
-      <h2><small>04</small>나의 향기 리포트</h2>
+      <h2><small>04</small>내 서재 · 나의 리포트</h2>
       <div id="reports-body"></div>
     </section>
 
@@ -217,10 +217,18 @@
 
   /* 4. 리포트 */
   (async () => {
-    const { data } = await sb.from('aroma_reports').select('id, report_title, created_at').order('created_at', { ascending:false });
-    $('#reports-body').innerHTML = data && data.length
+    const [{ data: books }, { data }] = await Promise.all([
+      sb.from('premium_reports').select('id, title, created_at, expires_at').order('created_at', { ascending:false }),
+      sb.from('aroma_reports').select('id, report_title, created_at').order('created_at', { ascending:false }),
+    ]);
+    const shelf = books && books.length
+      ? `<div class="my-list">${books.map(r => `<a class="my-item" href="/ebook/?r=${encodeURIComponent(r.id)}" style="text-decoration:none;color:inherit"><div class="body"><b>${esc(r.title)}</b> <span class="badge" style="background:#1F3B5C">전자책</span><br><span class="meta">${day(r.created_at)} 발급${r.expires_at ? ' · ' + day(r.expires_at) + '까지' : ''} · 형광펜·메모·인터넷 없이 보기</span></div></a>`).join('')}</div>
+         <p style="margin:12px 0 0"><a class="btn btn-gold btn-sm" href="/ebook/?shelf=1">운세 다이어리 열기</a></p>`
+      : '';
+    const aroma = data && data.length
       ? `<div class="my-list">${data.map(r => `<div class="my-item"><div class="body"><b>${esc(r.report_title)}</b><br><span class="meta">${day(r.created_at)}</span></div></div>`).join('')}</div>`
-      : `<div class="my-empty"><span class="my-soon" style="margin:0 0 8px">준비 중</span><br>향기 리포트를 회원 페이지에서 받아 보는 기능은 준비 중이에요.<br>정식 리포트는 <a href="/#contact">리포트 신청</a>으로 받아 보실 수 있어요.</div>`;
+      : '';
+    $('#reports-body').innerHTML = shelf + aroma || `<div class="my-empty">아직 받은 리포트가 없어요.<br>프리미엄 리포트를 신청하시면 이곳에서 <b>전자책(운세 다이어리)</b>으로 볼 수 있어요.<br><a href="/#contact">리포트 신청</a> · <a href="/ebook/?b=sample">샘플 보기</a></div>`;
   })();
 
   /* 6. 상담 내역 */

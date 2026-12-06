@@ -12,12 +12,12 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const fmtDate = (t) => { const d = new Date(t); return `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 
-  let book, KEY, state, cur = -1; // -1 = 표지
+  let book, KEY, state, cur = -1, opt = {}; // -1 = 표지
   let pendingRange = null, editingId = null, lastColor = "yellow";
 
   /* ---------- 저장 ---------- */
   function load() {
-    const def = { pos: { ch: -1, y: 0 }, bookmarks: [], highlights: [], settings: { fs: 17, theme: "light", font: "sans" } };
+    const def = { pos: { ch: -1, y: 0 }, bookmarks: [], highlights: [], settings: { fs: 19, theme: "hanji", font: "serif" } };
     try { const s = JSON.parse(localStorage.getItem(KEY)); return s ? Object.assign(def, s, { settings: Object.assign(def.settings, s.settings || {}) }) : def; }
     catch (e) { return def; }
   }
@@ -37,22 +37,43 @@
     $$("#set-theme button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.theme));
     $$("#set-font button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.font));
     $("#fs-val").textContent = s.fs;
-    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = s.theme === "dark" ? "#15162A" : s.theme === "sepia" ? "#F4ECDD" : "#FBF9FD";
+    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = s.theme === "dark" ? "#0E1520" : "#1F3B5C";
   }
 
   /* ---------- 렌더링 ---------- */
-  const EMBLEM = `<svg class="emblem" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="none" stroke="#D4A537" stroke-width="3"/><circle cx="60" cy="60" r="52" fill="none" stroke="#E9CF8A" stroke-width="1"/><circle cx="60" cy="60" r="45" fill="none" stroke="#E2B84E" stroke-width="2.4" stroke-dasharray="4 5"/><circle cx="60" cy="60" r="34" fill="#FBF3DF" stroke="#C99A2E" stroke-width="2"/><path d="M60 26a34 34 0 0 0 0 68a17 17 0 0 0 0-34a17 17 0 0 1 0-34z" fill="#D4A537"/><circle cx="60" cy="77" r="4.5" fill="#D4A537"/><circle cx="60" cy="43" r="5" fill="#fff"/><g stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M60 33v-3M60 56v-3M50 43h-3M73 43h-3M53 36l-2-2M69 52l-2-2M53 50l-2 2M69 34l-2 2"/></g></svg>`;
-
+  const SEASON_DEFAULT = [["1~5월", "봄 다지기"], ["6~7월", "여름 식히기"], ["8~10월", "가을 채우기"], ["11~12월", "겨울 충전"]];
+  function sealChars(name) {
+    const n = Array.from(String(name || "").replace(/\s/g, "")).slice(0, 3);
+    if (n.length === 3) return [n[2], n[0], "님", n[1]];      // 오른쪽 세로줄부터: 홍길 / 동님
+    if (n.length === 2) return ["님", n[0], "印", n[1]];
+    return ["之", n[0] || "훼", "印", "맵"];
+  }
+  function currentSeason() {
+    const m = new Date().getMonth() + 1;
+    return m <= 5 ? 0 : m <= 7 ? 1 : m <= 10 ? 2 : 3;
+  }
   function renderCover() {
-    return `<section class="chapter cover">
-      <p class="tag-en">When the whole universe pays attention to me…</p><p class="tag-ko">온 우주가 나를 주목할 때…</p>
-      ${EMBLEM}
-      <p class="brand">Fate Map</p><h1>${esc(book.title)}</h1><div class="sub">${esc(book.subtitle || "")}</div>
-      <p class="who">${esc(book.ownerLine || "")}</p><p class="birth">${esc(book.birthLine || "")}</p>
-      ${book.topic ? `<span class="topic">${esc(book.topic)}</span>` : ""}
-      <div><button class="start-btn" data-resume="1">${state.pos.ch >= 0 ? "이어 읽기 →" : "읽기 시작 →"}</button></div>
-      <p class="install-tip">💡 휴대폰에서 <b>공유 → 홈 화면에 추가</b>를 누르면 앱처럼 바로 열 수 있어요.<br>글자를 길게 눌러 선택하면 형광펜과 메모를 남길 수 있습니다.</p>
-      <p class="contact">${esc(book.contact || "")}</p>
+    const seasons = book.seasons || SEASON_DEFAULT, now = currentSeason();
+    const resumed = state.pos.ch >= 0;
+    const pct = resumed ? Math.round(((state.pos.ch + (state.pos.y || 0)) / book.chapters.length) * 100) : 0;
+    const year = book.year || (String(book.title).match(/20\d\d/) || [""])[0];
+    return `<section class="cover">
+      <div class="cover-top">
+        ${opt.back ? `<a href="${esc(opt.back.href)}"><svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${esc(opt.back.label)}</a>` : `<span class="brand">FATE MAP DIARY</span>`}
+        <span>${opt.offlineLabel ? `<svg class="ico" style="width:14px;height:14px;stroke:#A9D4C2;stroke-width:2.4" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>${esc(opt.offlineLabel)}` : ""}</span>
+      </div>
+      <div class="cover-head">
+        <p class="year">${esc(year)}</p>
+        <div class="seal" role="img" aria-label="${esc(book.owner || "")} 님 낙관">${sealChars(book.owner).map((c) => `<span>${esc(c)}</span>`).join("")}</div>
+      </div>
+      <h1>${esc(book.owner ? book.owner + " 님의" : "")}<br>${esc(book.diaryTitle || book.title)}</h1>
+      <p class="tagline">${esc(book.tagline || book.topic || "")}</p>
+      <div class="seasons">${seasons.map((x, i) => `<div class="season s${i}${i === now ? " now" : ""}"><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join("")}</div>
+      <div class="spacer"></div>
+      <button class="start-btn" data-resume="1"><span>${resumed ? "이어 읽기" : "읽기 시작"}</span><small>${resumed ? esc((book.chapters[state.pos.ch] || {}).label || "") + " · " + pct + "%" : book.chapters.length + "개의 장"}</small></button>
+      <div class="cover-prog"><i style="width:${pct}%"></i></div>
+      <div class="cover-btns"><button data-open="toc">목차 보기</button><button data-open="set">글씨 크게 <b style="font-size:21px">가</b></button></div>
+      <p class="foot">글자를 길게 눌러 형광펜·메모를 남겨 보세요<br>${esc(book.counselor || "훼이맵 FateMap")}</p>
     </section>`;
   }
 
@@ -61,9 +82,11 @@
     cur = Math.max(-1, Math.min(ch, book.chapters.length - 1));
     const page = $("#page");
     if (cur === -1) {
+      document.body.classList.add("on-cover");
       page.innerHTML = renderCover();
       $("#title").textContent = book.title;
     } else {
+      document.body.classList.remove("on-cover");
       const c = book.chapters[cur];
       const prev = cur > 0 ? book.chapters[cur - 1] : null, next = book.chapters[cur + 1];
       page.innerHTML = `<article class="chapter" data-ch="${cur}">
@@ -312,8 +335,9 @@
   }
 
   /* ---------- 초기화 ---------- */
-  function init(b) {
-    book = b; KEY = "fatemap-ebook:" + book.id; state = load();
+  function init(b, options) {
+    book = b; opt = options || {}; KEY = opt.storageKey || "fatemap-ebook:" + book.id; state = load();
+    if (state.settings.theme === "sepia") state.settings.theme = "hanji";
     document.title = `${book.title}${book.owner ? " · " + book.owner + " 님" : ""} | 훼이맵 전자책`;
     applySettings();
 
@@ -327,6 +351,8 @@
       const t = e.target;
       const m = t.closest && t.closest("mark.hl");
       if (m && getSelection().isCollapsed) { editingId = m.dataset.id; const h = findH(editingId); showToolbar(m.getBoundingClientRect(), "edit", h); e.stopPropagation(); return; }
+      const op = t.closest && t.closest("#page [data-open]");
+      if (op) { if (op.dataset.open === "set") openLayer($("#settings")); else { tab = "toc"; renderDrawer(); openLayer($("#drawer")); } return; }
       if (t.closest && t.closest("#page [data-resume]")) { const p = state.pos; render(p.ch >= 0 ? p.ch : 0, p.ch >= 0 ? { y: p.y } : {}); return; }
       const go = t.closest && t.closest("#page [data-go]"); if (go) { render(+go.dataset.go); return; }
       if (!t.closest("#hl-toolbar") && getSelection().isCollapsed) {

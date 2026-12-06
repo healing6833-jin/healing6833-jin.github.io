@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리포트 발급 (상담사 전용) | 훼이맵 운세 다이어리</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../img/logo-sm.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#E4EEF8;color:#14304F;font-family:"Noto Sans KR",sans-serif}
+  main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:24px;margin:0 0 4px}
+  h2{font-size:17px;margin:0 0 12px}
+  .sub{color:#4A6684;font-size:14px;margin:0 0 20px}
+  section{background:#fff;border-radius:16px;padding:18px;margin-bottom:16px}
+  label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+  label small{font-weight:400;color:#4A6684}
+  input,select{width:100%;box-sizing:border-box;height:46px;border:1px solid #C9D6E6;border-radius:10px;padding:0 12px;font:inherit;font-size:15px;background:#fff;color:inherit}
+  input[type=file]{padding:10px;height:auto}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  button{font:inherit;cursor:pointer}
+  .primary{margin-top:18px;width:100%;height:52px;border:0;border-radius:999px;background:#1F3B5C;color:#fff;font-size:16px;font-weight:700}
+  .primary:disabled{opacity:.5}
+  .msg{margin:12px 0 0;font-size:14px;min-height:1.4em}
+  .msg.err{color:#A8321F}.msg.ok{color:#2F6A3C}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #E4EEF8;vertical-align:top}
+  th{color:#4A6684;font-weight:500}
+  td .act{display:flex;gap:6px;flex-wrap:wrap}
+  td button{border:1px solid #C9D6E6;background:#fff;border-radius:8px;padding:6px 10px;font-size:13px}
+  td button.del{color:#A8321F;border-color:#E5B5AA}
+  .gate{text-align:center;padding:40px 18px}
+  .gate a{display:inline-block;margin-top:12px;background:#1F3B5C;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none}
+  .hint{font-size:13px;color:#4A6684;line-height:1.7;margin:8px 0 0}
+  .wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<main id="app"><p class="sub">불러오는 중…</p></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="../auth-config.js"></script>
+<script src="../auth.js"></script>
+<script>
+(async function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const day = (t) => t ? new Date(t).toLocaleDateString("ko-KR") : "";
+  const app = $("#app");
+  if (!window.FM || !FM.ok) { app.innerHTML = '<section class="gate">로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</section>'; return; }
+  const sb = FM.sb;
+  const user = await FM.getUser();
+  if (!user) { app.innerHTML = `<section class="gate"><h1>상담사 로그인이 필요해요</h1><a href="${FM.loginUrl()}">로그인</a></section>`; return; }
+  const { data: isAdmin } = await sb.rpc("is_ebook_admin");
+  if (!isAdmin) { app.innerHTML = '<section class="gate"><h1>권한이 없어요</h1><p class="sub">리포트 발급은 상담사 계정만 할 수 있습니다.</p></section>'; return; }
+
+  app.innerHTML = `
+    <h1>운세 다이어리 발급</h1>
+    <p class="sub">고객 계정에 전자책 리포트를 넣어 줍니다. 고객은 로그인하면 본인 리포트만 볼 수 있어요.</p>
+    <section>
+      <h2>새 리포트 발급</h2>
+      <label for="member">받을 회원 <small>(고객이 먼저 홈페이지에 카카오·구글로 가입해야 목록에 나와요)</small></label>
+      <input id="find" placeholder="닉네임으로 찾기" autocomplete="off">
+      <select id="member" size="5" style="height:auto;margin-top:6px;padding:6px"></select>
+      <label for="file">리포트 파일 <small>(build.py로 만드는 .js 또는 .json)</small></label>
+      <input type="file" id="file" accept=".js,.json,application/json,text/javascript">
+      <p class="hint" id="preview"></p>
+      <label for="title">서재에 보일 제목</label>
+      <input id="title" placeholder="예: 2027 정미년 운명 지도">
+      <div class="row">
+        <div><label for="year">연도</label><input id="year" type="number" min="2000" max="2100" value="${new Date().getFullYear() + 1}"></div>
+        <div><label for="exp">열람 기한 <small>(비우면 기한 없음)</small></label><input id="exp" type="date"></div>
+      </div>
+      <button class="primary" id="issue">발급하기</button>
+      <p class="msg" id="msg"></p>
+    </section>
+    <section>
+      <h2>발급한 리포트</h2>
+      <div class="wrap"><table><thead><tr><th>회원</th><th>제목</th><th>발급·판</th><th>기한</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+      <p class="hint">‘새 판으로 교체’를 하면 고객이 다음에 인터넷에 연결될 때 자동으로 새 내용으로 바뀝니다. 고객의 형광펜·메모는 그대로 남아요(문장이 크게 바뀌면 위치가 어긋날 수 있어요).</p>
+    </section>`;
+
+  const { data: members, error: mErr } = await sb.rpc("admin_list_members");
+  const name = (m) => `${m.nickname || "(닉네임 없음)"}${m.email ? " · " + m.email : ""} · ${m.provider || ""} · ${day(m.created_at)} 가입`;
+  const byId = Object.fromEntries((members || []).map((m) => [m.id, m]));
+  function fillMembers(q) {
+    const list = (members || []).filter((m) => !q || (m.nickname || "").includes(q) || (m.email || "").includes(q));
+    $("#member").innerHTML = list.map((m) => `<option value="${m.id}">${esc(name(m))}</option>`).join("");
+  }
+  fillMembers("");
+  if (mErr) $("#msg").textContent = "회원 목록을 불러오지 못했어요: " + mErr.message;
+  $("#find").addEventListener("input", (e) => fillMembers(e.target.value.trim()));
+
+  let book = null;
+  async function readBook(file) {
+    const text = await file.text();
+    if (/\.json$/i.test(file.name)) return JSON.parse(text);
+    const w = {}; new Function("window", text)(w);         // 상담사 본인이 만든 리포트 파일
+    return w.FATEMAP_BOOK;
+  }
+  $("#file").addEventListener("change", async (e) => {
+    book = null; $("#preview").textContent = "";
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const b = await readBook(f);
+      if (!b || !Array.isArray(b.chapters) || !b.chapters.length) throw new Error("장(chapters)이 없는 파일이에요");
+      book = b;
+      $("#preview").textContent = `✓ ${b.owner ? b.owner + " 님 · " : ""}${b.title} · ${b.chapters.length}개 장`;
+      if (!$("#title").value) $("#title").value = b.title || "";
+      const y = String(b.title || "").match(/20\d\d/); if (y) $("#year").value = y[0];
+    } catch (err) { $("#preview").textContent = "파일을 읽지 못했어요: " + err.message; }
+  });
+
+  async function loadList() {
+    const { data, error } = await sb.from("premium_reports").select("id,user_id,title,version,created_at,updated_at,expires_at").order("created_at", { ascending: false });
+    if (error) { $("#list").innerHTML = `<tr><td colspan="5">${esc(error.message)}</td></tr>`; return; }
+    $("#list").innerHTML = data.length ? data.map((r) => `<tr>
+      <td>${esc((byId[r.user_id] || {}).nickname || r.user_id.slice(0, 8))}</td>
+      <td>${esc(r.title)}</td>
+      <td>${day(r.created_at)}<br><small>${r.version}판</small></td>
+      <td>${r.expires_at ? day(r.expires_at) : "없음"}</td>
+      <td><div class="act"><button data-replace="${r.id}">새 판으로 교체</button><button class="del" data-del="${r.id}">회수</button></div></td></tr>`).join("")
+      : '<tr><td colspan="5">아직 발급한 리포트가 없어요.</td></tr>';
+  }
+  loadList();
+
+  $("#issue").addEventListener("click", async () => {
+    const msg = $("#msg"); msg.className = "msg";
+    const uid = $("#member").value, title = $("#title").value.trim();
+    if (!uid) return (msg.className = "msg err", msg.textContent = "받을 회원을 골라 주세요.");
+    if (!book) return (msg.className = "msg err", msg.textContent = "리포트 파일을 올려 주세요.");
+    if (!title) return (msg.className = "msg err", msg.textContent = "제목을 적어 주세요.");
+    if (!confirm(`${(byId[uid] || {}).nickname || "선택한 회원"} 님에게 「${title}」을 발급할까요?`)) return;
+    $("#issue").disabled = true;
+    const exp = $("#exp").value ? new Date($("#exp").value + "T23:59:59+09:00").toISOString() : null;
+    const { error } = await sb.from("premium_reports").insert({ user_id: uid, title, report_year: +$("#year").value || null, book, expires_at: exp });
+    $("#issue").disabled = false;
+    if (error) { msg.className = "msg err"; msg.textContent = "발급하지 못했어요: " + error.message; return; }
+    msg.className = "msg ok"; msg.textContent = "발급했어요. 고객에게 “홈페이지 로그인 → 마이페이지 → 내 서재” 또는 fatemap.kr/ebook/ 을 안내해 주세요.";
+    loadList();
+  });
+
+  $("#list").addEventListener("click", async (e) => {
+    const del = e.target.dataset.del, rep = e.target.dataset.replace;
+    if (del) {
+      if (!confirm("이 리포트를 회수할까요? 고객 기기에 저장된 내용도 다음 연결 때 지워집니다.")) return;
+      const { error } = await sb.from("premium_reports").delete().eq("id", del);
+      if (error) alert(error.message); loadList();
+    }
+    if (rep) {
+      if (!book) { alert("먼저 위 ‘리포트 파일’에 새 파일을 올려 주세요."); $("#file").focus(); return; }
+      if (!confirm("올려 둔 파일로 이 리포트 내용을 교체할까요?")) return;
+      const { error } = await sb.from("premium_reports").update({ book }).eq("id", rep);
+      if (error) alert(error.message); else alert("새 판으로 교체했어요.");
+      loadList();
+    }
+  });
+})();
+</script>
+</body>
+</html>

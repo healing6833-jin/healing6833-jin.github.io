@@ -2,6 +2,10 @@
 window.FATEMAP_BOOK = {
   id: "sample",
   title: "2027 정미년 운명 지도",
+  year: "2027",
+  diaryTitle: "정미년 운세 다이어리",
+  tagline: "한여름 정오의 큰 나무가 물을 머금는 해",
+  seasons: [["1~5월", "봄 다지기"], ["6~7월", "여름 식히기"], ["8~10월", "가을 채우기"], ["11~12월", "겨울 충전"]],
   subtitle: "VITALITY · MOTIVATION · YEAR FORTUNE",
   owner: "홍길동",
   ownerLine: "홍길동 님 (샘플)",

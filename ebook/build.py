@@ -30,6 +30,8 @@ def main():
     html = html.replace('<link rel="apple-touch-icon" href="../img/logo-sm.png">', "")
     html = html.replace("<!--INLINE_CSS-->", "<style>\n" + css + "\n</style>")
     html = html.replace('<script src="reader.js"></script>', "")
+    a, b = html.index("<!--MEMBER_JS-->"), html.index("<!--/MEMBER_JS-->") + len("<!--/MEMBER_JS-->")
+    html = html[:a] + "<script>FateReader.init(window.FATEMAP_BOOK);</script>" + html[b:]
     safe = lambda s: s.replace("</script", "<\\/script")
     html = html.replace("<!--INLINE_JS-->", "<script>\n" + safe(js) + "\n</script>\n<script>\n" + safe(data) + "\n</script>")
     out.write_text(html, encoding="utf-8")

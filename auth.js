@@ -53,8 +53,15 @@
     const { error } = await sb.auth.signInWithOAuth({ provider, options });
     if (error) throw error;
   }
+  // 로그아웃하면 이 기기에 보관한 전자책 리포트 내용도 지움 (형광펜·메모는 남김)
+  function clearBooks(){
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith('fatemap-book:')).forEach(k => localStorage.removeItem(k));
+    } catch (_) {}
+  }
   async function signOut(){
     try { sessionStorage.removeItem(PENDING); } catch (_) {}
+    clearBooks();
     if (sb) await sb.auth.signOut({ scope: 'local' });
   }
 

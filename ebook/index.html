@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>훼이맵 전자책</title>
+<title>훼이맵 운세 다이어리</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#FBF9FD">
+<meta name="theme-color" content="#1F3B5C">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="훼이맵 리포트">
+<meta name="apple-mobile-web-app-title" content="운세 다이어리">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../img/logo-sm.png">
 <link rel="apple-touch-icon" href="../img/logo-sm.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="reader.css">
 <!--INLINE_CSS-->
 </head>
@@ -49,7 +49,7 @@
 
 <!-- 서랍: 목차 / 책갈피 / 형광펜 -->
 <aside class="drawer" id="drawer" aria-label="목차와 기록">
-  <header><h3>나의 운명 지도</h3><p>목차 · 책갈피 · 형광펜과 메모</p></header>
+  <header><h3>나의 운세 다이어리</h3><p>목차 · 책갈피 · 형광펜과 메모</p></header>
   <div class="tabs"><button data-tab="toc">목차</button><button data-tab="bm">책갈피</button><button data-tab="hl">형광펜·메모</button></div>
   <div class="tab-body" id="tab-body"></div>
   <div class="export" id="export-bar">
@@ -64,8 +64,8 @@
 <section class="sheet" id="settings" aria-label="보기 설정">
   <h4>보기 설정</h4>
   <div class="row"><span>글자 크기</span><div class="seg"><button id="fs-minus">가−</button><button id="fs-val" disabled>17</button><button id="fs-plus">가+</button></div></div>
-  <div class="row"><span>배경</span><div class="seg" id="set-theme"><button data-v="light">밝게</button><button data-v="sepia">종이</button><button data-v="dark">어둡게</button></div></div>
-  <div class="row"><span>글꼴</span><div class="seg" id="set-font"><button data-v="sans">고딕</button><button data-v="serif">명조</button></div></div>
+  <div class="row"><span>배경</span><div class="seg" id="set-theme"><button data-v="hanji">한지</button><button data-v="light">밝게</button><button data-v="dark">어둡게</button></div></div>
+  <div class="row"><span>글꼴</span><div class="seg" id="set-font"><button data-v="serif">명조</button><button data-v="sans">고딕</button></div></div>
 </section>
 
 <!-- 메모 -->
@@ -80,19 +80,11 @@
 
 <script src="reader.js"></script>
 <!--INLINE_JS-->
-<script>
-/* ?b=책이름 으로 books/책이름.js 를 불러옵니다 (기본: sample) */
-(function () {
-  if (window.FATEMAP_BOOK) { FateReader.init(window.FATEMAP_BOOK); return; }
-  var b = new URLSearchParams(location.search).get("b") || "sample";
-  if (!/^[a-z0-9-]{1,64}$/.test(b)) b = "sample";
-  var s = document.createElement("script");
-  s.src = "books/" + b + ".js";
-  s.onload = function () { FateReader.init(window.FATEMAP_BOOK); };
-  s.onerror = function () { document.getElementById("page").innerHTML = '<p style="text-align:center;padding:60px 0">리포트를 찾을 수 없습니다.<br>받으신 링크를 다시 확인해 주세요.</p>'; };
-  document.body.appendChild(s);
-})();
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
-</script>
+<!--MEMBER_JS-->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="../auth-config.js"></script>
+<script src="../auth.js"></script>
+<script src="app.js"></script>
+<!--/MEMBER_JS-->
 </body>
 </html>
