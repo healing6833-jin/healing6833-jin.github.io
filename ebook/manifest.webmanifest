@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FBF9FD",
-  "theme_color": "#FBF9FD",
+  "background_color": "#1D2147",
+  "theme_color": "#1D2147",
   "lang": "ko",
   "icons": [
     { "src": "../img/logo-sm.png", "sizes": "any", "type": "image/png", "purpose": "any" }

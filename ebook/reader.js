@@ -80,7 +80,7 @@
     $$("#set-theme button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.theme));
     $$("#set-font button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.font));
     $("#fs-val").textContent = s.fs;
-    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = s.theme === "dark" ? "#0E1520" : "#1F3B5C";
+    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = s.theme === "dark" ? "#0E0F24" : "#1D2147";
   }
 
   /* ---------- 렌더링 ---------- */
@@ -138,7 +138,7 @@
     return `<section class="cover">
       <div class="cover-top">
         ${opt.back ? `<a href="${esc(opt.back.href)}"><svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${esc(opt.back.label)}</a>` : `<span class="brand"><i class="logo"></i>FATE MAP DIARY</span>`}
-        <span>${opt.offlineLabel ? `<svg class="ico" style="width:14px;height:14px;stroke:#A9D4C2;stroke-width:2.4" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>${esc(opt.offlineLabel)}` : ""}</span>
+        <span>${opt.offlineLabel ? `<svg class="ico" style="width:14px;height:14px;stroke:#D6B66F;stroke-width:2.4" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>${esc(opt.offlineLabel)}` : ""}</span>
       </div>
       <div class="cover-head">
         <p class="year">${esc(year)}</p>

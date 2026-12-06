@@ -54,7 +54,7 @@
       return `<a class="book" href="?r=${encodeURIComponent(r.id)}"><span class="mini">${esc(String(r.report_year || "").slice(0, 4))}<br>${T("miniBook")}</span>
         <span><b>${esc(r.title)}</b><small>${cached ? "✓ " + T("savedHere") : online ? T("tapToGet") : T("getLater")}${r.expires_at ? " · " + T("until", { d: new Date(r.expires_at).toLocaleDateString(window.FateI18n ? FateI18n.lang : "ko") }) : ""}</small></span></a>`;
     }).join("");
-    shell(`<div style="display:flex;justify-content:space-between;align-items:center;min-height:44px">${TOP}<a href="/mypage.html" style="color:#C9D6E6;font-size:13px;text-decoration:none">${T("mypage")}</a></div>
+    shell(`<div style="display:flex;justify-content:space-between;align-items:center;min-height:44px">${TOP}<a href="/mypage.html" style="color:#D4CEE3;font-size:13px;text-decoration:none">${T("mypage")}</a></div>
       <h1>${T("library")}</h1>
       <p class="lead">${T(online ? "shelfOnline" : "shelfOffline")}</p>
       ${books || `<div class="msg">${T("shelfEmpty")}</div>`}
