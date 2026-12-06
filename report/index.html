@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🔮 새해 이벤트 · 밝아오는 2027년, 새해 전에 미리 보세요 · 내 운세 리포트 무료 | 훼이맵</title>
 <meta name="description" content="2027년, 나에게는 어떤 해가 될까요? 생년월일만 알려 주시면 사주 오행과 별자리로 본 새해 운세 흐름과 운을 북돋아 줄 행운의 향을 '새해 운세 리포트'로 보내 드려요. 1분이면 끝! 하루 5명 선착순 · 12월 24일(목) 마감.">
 <meta name="theme-color" content="#1D2147">
@@ -23,30 +23,400 @@
 <meta name="twitter:description" content="새해맞이 한정 무료 · 하루 5명 선착순 · 12.24(목) 마감 · 훼이맵 FateMap">
 <meta name="twitter:image" content="https://fatemap.kr/report/og.jpg">
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="logo.webp">
+
 <style>
-  :root { --navy:#1D2147; --gold:#DEC184; --bg:#F5EEE2; --ink:#2a2a2a; }
+  /* 색은 홈페이지·광고 영상과 같게 */
+  :root { --navy:#1D2147; --navy2:#2B3062; --gold:#DEC184; --goldD:#A9843F; --goldS:#E7D4A4; --bg:#F5EEE2; --ink:#2a2a2a; --muted:#6b6b78; --red:#C4473A;
+          --serif:'Noto Serif KR', serif; --sans:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif; --latin:'Cormorant Garamond', Georgia, serif; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-         font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
-  .top { background:var(--navy); color:#fff; text-align:center; padding:14px 16px; font-size:15px; word-break:keep-all; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:17px; line-height:1.7; word-break:keep-all; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { max-width:600px; margin:0 auto; padding:0 20px; }
+  h1, h2, h3 { font-family:var(--serif); margin:0; line-height:1.35; letter-spacing:-.01em; }
+
+  /* 맨 위 띠 */
+  .top { background:#14173a; color:#fff; text-align:center; padding:11px 14px; font-size:14px; }
+  .top a { text-decoration:none; }
   .top b { color:var(--gold); }
-  .top a { color:#fff; text-decoration:none; }
-  main { max-width:760px; margin:0 auto; padding:0 16px 40px; }
+  .top .dday { display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; background:var(--red); color:#fff; font-weight:700; font-size:12.5px; }
+
+  /* ── 첫 화면 ── */
+  .hero { position:relative; overflow:hidden; color:#fff; text-align:center; padding:34px 0 46px;
+          background:radial-gradient(120% 80% at 50% 28%, #30377A 0%, #1D2147 55%, #0D0F27 100%); }
+  .hero::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.9;
+          background-image:radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 82% 12%, #fff 50%, transparent 51%),
+            radial-gradient(1.4px 1.4px at 68% 34%, #DEC184 50%, transparent 51%), radial-gradient(1px 1px at 24% 46%, #fff 50%, transparent 51%),
+            radial-gradient(1.6px 1.6px at 90% 56%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 8% 70%, #DEC184 50%, transparent 51%),
+            radial-gradient(1px 1px at 40% 8%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 56% 90%, #fff 50%, transparent 51%),
+            radial-gradient(1.1px 1.1px at 30% 84%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 76% 80%, #DEC184 50%, transparent 51%);
+          animation:twinkle 4s ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity:.45 } to { opacity:1 } }
+  .hero .cons { position:absolute; left:0; right:0; top:10px; width:100%; height:70px; opacity:.5; }
+  .hero > .wrap { position:relative; }
+
+  /* 로고: 빛줄기 속에서 돌며 등장 */
+  .logo-stage { position:relative; width:200px; height:200px; margin:18px auto 10px; }
+  .logo-stage .rays { position:absolute; inset:-90px; border-radius:50%;
+          background:repeating-conic-gradient(from 0deg, rgba(255,243,207,.55) 0deg 5deg, transparent 5deg 22.5deg);
+          -webkit-mask:radial-gradient(circle, #000 18%, transparent 68%); mask:radial-gradient(circle, #000 18%, transparent 68%);
+          animation:raysIn 1.2s .5s both, spin 28s linear infinite; }
+  .logo-stage .halo { position:absolute; inset:-40px; border-radius:50%; background:radial-gradient(circle, rgba(243,217,154,.75), rgba(222,193,132,.22) 45%, transparent 70%);
+          animation:raysIn .9s .3s both, breathe 3.2s 1.4s ease-in-out infinite; }
+  .logo-stage .ring { position:absolute; inset:0; border-radius:50%; border:3px solid var(--gold); opacity:0; animation:ring 1s 1.25s ease-out both; }
+  .logo-stage .medal { position:absolute; inset:0; border-radius:50%; padding:5px; overflow:hidden;
+          background:linear-gradient(180deg,#F8EBC6,#DEC184 50%,#B38C45); box-shadow:0 0 40px rgba(222,193,132,.65);
+          animation:spinIn 1.3s cubic-bezier(.16,1,.3,1) both; }
+  .logo-stage .medal img { display:block; width:100%; height:100%; border-radius:50%; }
+  .logo-stage .medal::after { content:""; position:absolute; top:-20%; bottom:-20%; width:34%; left:-60%;
+          background:linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent); transform:skewX(-20deg);
+          animation:shine 4s 1.6s ease-in-out infinite; }
+  @keyframes spinIn { from { transform:rotate(-540deg) scale(.15); opacity:0 } 20% { opacity:1 } to { transform:none; opacity:1 } }
+  @keyframes raysIn { from { opacity:0; transform:scale(.6) } to { opacity:1; transform:none } }
+  @keyframes spin { to { transform:rotate(360deg) } }
+  @keyframes breathe { 50% { transform:scale(1.06); opacity:.85 } }
+  @keyframes ring { from { opacity:1; transform:scale(1) } to { opacity:0; transform:scale(2.2) } }
+  @keyframes shine { 0% { left:-60% } 30%, 100% { left:130% } }
+
+  .badge { display:inline-block; padding:7px 18px; border-radius:999px; font-weight:700; font-size:14.5px; color:var(--navy);
+           background:linear-gradient(90deg,#B38C45,#F3DFAA,#B38C45); }
+  .badge i { font-family:var(--latin); font-style:italic; font-weight:600; font-size:16px; }
+  .hero h1 { margin:18px 0 6px; font-weight:900; font-size:clamp(34px, 9.5vw, 50px); }
+  .hero h1 .y { display:block; font-size:1.35em; line-height:1.15;
+           background:linear-gradient(180deg,#F8EBC6,#E3C687 50%,#B38C45); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero .sub { margin:14px 0 0; font-size:17.5px; color:#E9E4F4; }
+  .hero .sub b { color:var(--gold); }
+  .fade { animation:fadeUp .7s both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(18px) } to { opacity:1; transform:none } }
+
+  /* 신청 버튼 */
+  .cta { position:relative; overflow:hidden; display:block; width:100%; max-width:420px; margin:26px auto 0; padding:19px 20px; border:0; border-radius:999px; cursor:pointer;
+         font:900 20px/1.2 var(--sans); color:var(--navy); text-decoration:none; text-align:center;
+         background:linear-gradient(180deg,#F8EBC6,#E3C687 55%,#C9A55E); box-shadow:0 10px 30px rgba(222,193,132,.45);
+         animation:beat 2.2s 2s ease-in-out infinite; }
+  .cta::after { content:""; position:absolute; top:-20%; bottom:-20%; width:28%; left:-40%;
+         background:linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); transform:skewX(-20deg); animation:shine 3.2s 2.4s ease-in-out infinite; }
+  .cta small { display:block; font:500 13px var(--sans); margin-top:4px; color:#4a4466; }
+  @keyframes beat { 0%, 100% { transform:scale(1) } 50% { transform:scale(1.035) } }
+  .micro { margin:12px 0 0; font-size:13.5px; color:#cfc8e6; }
+
+  /* 혜택 띠 */
+  .perks { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:26px 0 0; padding:0; list-style:none; }
+  .perks li { background:rgba(255,255,255,.07); border:1px solid rgba(222,193,132,.35); border-radius:16px; padding:12px 6px; font-size:13.5px; line-height:1.45; color:#E9E4F4; }
+  .perks li b { display:block; font-size:16px; color:#fff; }
+  .perks li.hot { border-color:var(--red); background:rgba(196,71,58,.18); }
+
+  /* 공통 칸 */
+  section.blk { padding:52px 0; }
+  .eyebrow { font-family:var(--latin); font-style:italic; font-weight:600; letter-spacing:.18em; color:var(--goldD); font-size:15px; text-align:center; margin:0 0 6px; }
+  .blk h2 { text-align:center; font-size:clamp(25px, 6.6vw, 31px); font-weight:900; color:var(--navy); }
+  .blk .lead { text-align:center; color:var(--muted); margin:10px 0 0; }
+  .mark { background:linear-gradient(transparent 58%, rgba(222,193,132,.65) 58%); padding:0 2px; }
+
+  /* 공감 */
+  .worries { list-style:none; padding:0; margin:26px 0 0; display:grid; gap:10px; }
+  .worries li { display:flex; align-items:center; gap:14px; background:#fff; border-radius:999px; padding:12px 20px 12px 12px; box-shadow:0 6px 18px rgba(29,33,71,.06); font-size:16.5px; }
+  .dot { flex:none; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font:900 20px var(--serif); color:#fff; }
+  .worries b { color:var(--navy); }
+  .then { text-align:center; margin:22px 0 0; font-size:17px; }
+  .then b { font-family:var(--serif); font-size:20px; color:var(--navy); }
+
+  /* 리포트 내용 */
+  .dark { background:var(--navy); color:#fff; }
+  .dark h2 { color:#fff; }
+  .dark .lead { color:#cfc8e6; }
+  .wheel { display:block; width:230px; height:230px; margin:22px auto 4px; }
+  .items { display:grid; gap:12px; margin:22px 0 0; padding:0; list-style:none; }
+  .items li { display:flex; gap:16px; align-items:flex-start; background:rgba(255,255,255,.06); border:1px solid rgba(222,193,132,.3); border-radius:20px; padding:18px; }
+  .items .no { flex:none; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(180deg,#F8EBC6,#DEC184 50%,#B38C45); color:var(--navy); font:900 18px var(--serif); }
+  .items h3 { font-size:18.5px; color:var(--gold); }
+  .items p { margin:4px 0 0; font-size:15.5px; color:#E9E4F4; }
+  .deliver { text-align:center; margin:18px 0 0; font-size:15px; color:#cfc8e6; }
+
+  /* 리포트 앱(전자책) */
+  .app-sec { background:linear-gradient(180deg,#F5EEE2,#EDE4F2); }
+  .phone { width:270px; margin:28px auto 0; padding:10px; border-radius:38px; background:#0D0F27; box-shadow:0 24px 60px rgba(29,33,71,.35), inset 0 0 0 2px #3a3f7a; }
+  .screen { border-radius:30px; overflow:hidden; background:linear-gradient(180deg,#232859,#1D2147); color:#fff; padding:18px 14px 16px; font-size:12px; line-height:1.4; }
+  .screen .bar-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .screen .bar-top b { font:900 14px var(--serif); color:var(--gold); }
+  .screen .bar-top img { width:24px; height:24px; border-radius:50%; }
+  .mo { background:rgba(255,255,255,.07); border-radius:14px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; }
+  .mo small { color:var(--gold); display:block; font-size:10.5px; }
+  .mo b { font:900 18px var(--serif); }
+  .mo b i { font-style:normal; font-size:12px; color:#b9b3d6; margin-left:4px; }
+  .mo span { background:#c9c3e6; color:var(--navy); font-weight:700; border-radius:999px; padding:2px 9px; font-size:11px; }
+  .bars { display:grid; grid-template-columns:repeat(12,1fr); gap:3px; align-items:end; height:64px; margin:12px 2px 2px; }
+  .bars i { display:block; border-radius:3px; height:var(--h); transform-origin:bottom; transform:scaleY(0); transition:transform .6s cubic-bezier(.34,1.56,.64,1); }
+  .phone.in .bars i { transform:none; }
+  .bars i.b { background:#D9B45E; } .bars i.u { background:#79C29A; } .bars i.n { background:#7C77B0; } .bars i.c { background:#E07A68; }
+  .bars i.on { outline:2px solid #fff; outline-offset:1px; }
+  .nums { display:grid; grid-template-columns:repeat(12,1fr); text-align:center; font-size:9px; color:#b9b3d6; margin:0 2px; }
+  .legend { display:flex; gap:8px; justify-content:flex-end; font-size:9.5px; color:#cfc8e6; margin:4px 2px 10px; }
+  .legend em { font-style:normal; display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:3px; vertical-align:0; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .tiles div { background:rgba(255,255,255,.07); border-left:3px solid var(--c); border-radius:10px; padding:8px; }
+  .tiles small { color:#cfc8e6; font-size:10px; display:block; }
+  .tiles s { display:block; height:7px; border-radius:4px; background:rgba(255,255,255,.28); margin-top:5px; text-decoration:none; }
+  .tiles s + s { width:70%; }
+  .chips2 { display:flex; gap:5px; margin:8px 0 0; }
+  .chips2 span { flex:1; text-align:center; border:1px solid rgba(222,193,132,.5); border-radius:999px; padding:4px 0; font-size:10.5px; color:var(--goldS); }
+  .resume { display:flex; justify-content:space-between; align-items:center; background:#fff; color:var(--navy); border-radius:999px; padding:10px 14px; margin:12px 0 6px; }
+  .resume b { font:900 14px var(--sans); }
+  .resume small { font-size:10px; color:#5b6390; text-align:right; }
+  .prog { height:4px; border-radius:4px; background:#3a3f7a; overflow:hidden; } .prog i { display:block; width:13%; height:100%; background:var(--gold); }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; }
+  .btns span { border:1px solid #6e6aa6; border-radius:12px; text-align:center; padding:7px 0; font-size:11px; }
+  .feats { list-style:none; padding:0; margin:28px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .feats li { background:#fff; border-radius:18px; padding:16px 14px; box-shadow:0 6px 18px rgba(29,33,71,.06); font-size:14px; line-height:1.5; color:var(--muted); }
+  .feats li .ic { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:var(--navy); color:var(--gold); font:900 17px var(--sans); margin-bottom:8px; }
+  .feats li b { display:block; color:var(--navy); font-size:15.5px; margin-bottom:2px; }
+  .langs { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:18px 0 0; padding:0; list-style:none; }
+  .langs li { padding:6px 12px; border-radius:999px; background:var(--navy); color:#fff; font-size:13.5px; }
+
+  /* 받는 방법 */
+  .steps { list-style:none; padding:0; margin:26px 0 0; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; counter-reset:s; }
+  .steps li { background:#fff; border-radius:18px; padding:18px 10px 16px; text-align:center; font-size:14.5px; line-height:1.5; box-shadow:0 6px 18px rgba(29,33,71,.06); }
+  .steps li::before { counter-increment:s; content:counter(s); display:grid; place-items:center; width:32px; height:32px; margin:0 auto 8px; border-radius:50%; background:var(--navy); color:var(--gold); font:900 15px var(--serif); }
+  .steps b { display:block; color:var(--navy); font-size:15.5px; }
+  .wait { margin:16px 0 0; text-align:center; font-size:14.5px; color:var(--muted); }
+
+  /* 소개 */
+  .about { display:flex; gap:18px; align-items:center; background:#fff; border-radius:24px; padding:22px; margin:24px 0 0; box-shadow:0 6px 18px rgba(29,33,71,.06); }
+  .about img { flex:none; width:84px; height:84px; border-radius:50%; }
+  .about p { margin:0; font-size:15.5px; }
+  .creds { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:14px 0 0; padding:0; list-style:none; }
+  .creds li { font-size:13px; padding:5px 12px; border-radius:999px; background:#fff; border:1px solid #e6dcc8; color:var(--navy); }
+
+  /* 신청서 */
+  #apply { scroll-margin-top:10px; }
+  .apply-head { background:var(--navy); color:#fff; text-align:center; border-radius:28px 28px 0 0; padding:30px 20px 24px; }
+  .apply-head h2 { color:#fff; font-size:clamp(24px, 6.4vw, 29px); }
+  .apply-head p { margin:8px 0 0; font-size:14.5px; color:#E9E4F4; }
+  .apply-head .hot { color:#ffb3a8; font-weight:700; }
+  .form-box { background:#fff; border-radius:0 0 28px 28px; padding:8px 4px 16px; box-shadow:0 14px 40px rgba(29,33,71,.1); }
   iframe { display:block; width:100%; border:0; min-height:900px; }
-  .fine { font-size:13px; color:#666; text-align:center; margin:16px 0 0; }
+  .fine { font-size:13px; color:#777; text-align:center; margin:14px 0 0; }
   .fine a { color:var(--navy); }
-  @media (max-width:480px) { main { padding:0 0 32px; } .top { font-size:14px; } }
+
+  footer { padding:34px 0 120px; text-align:center; font-size:13px; color:#777; line-height:1.8; }
+  footer a { color:var(--navy); }
+
+  /* 휴대폰 아래 고정 버튼 */
+  .sticky { position:fixed; left:0; right:0; bottom:0; z-index:20; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+            background:linear-gradient(transparent, rgba(245,238,226,.96) 30%); transform:translateY(120%); transition:transform .35s; }
+  .sticky.show { transform:none; }
+  .sticky .cta { margin:0 auto; padding:15px 18px; font-size:18px; animation:none; }
+  .sticky .cta small { display:inline; margin:0 0 0 6px; font-size:12.5px; }
+
+  /* 스크롤하면 하나씩 나타나기 */
+  .rv { opacity:0; transform:translateY(22px); transition:opacity .6s, transform .6s; }
+  .rv.in { opacity:1; transform:none; }
+
+  .apply-head .hot { white-space:nowrap; }
+  @media (max-width:440px) { .logo-stage { width:160px; height:160px; margin-top:12px; } .hero { padding-top:24px; }
+    .about { flex-direction:column; text-align:center; } }
+  @media (max-width:380px) { .perks li { font-size:12.5px; } .steps li { font-size:13px; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .rv { opacity:1; transform:none; } }
 </style>
 </head>
 <body>
-  <div class="top"><a href="../">훼이맵</a> · <b>🔮 새해 이벤트</b> · 12/24(목) 마감</div>
-  <main>
-    <!-- 탈리 폼 Qo5z0G (🔮 새해 이벤트 · 밝아오는 2027년, 새해 전에 미리 보세요 · 내 운세 리포트 무료) -->
-    <iframe data-tally-src="https://tally.so/embed/Qo5z0G?transparentBackground=1&dynamicHeight=1"
-            loading="lazy" width="100%" height="900" title="새해 운세 리포트 무료 신청"></iframe>
-    <p class="fine">신청 칸이 보이지 않으면 <a href="https://tally.so/r/Qo5z0G" target="_blank" rel="noopener">새 창에서 열기</a></p>
-  </main>
+  <div class="top"><a href="../">훼이맵</a> · <b>🔮 새해 이벤트</b> · 12/24(목) 마감 <span class="dday" data-dday hidden></span></div>
+
+  <!-- 1. 첫 화면 (광고 영상 마지막 장면과 같은 모습) -->
+  <header class="hero">
+    <svg class="cons" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true"><path d="M10 50 L90 20 L170 44 L260 14 L340 40 L430 12 L510 38 L590 18" fill="none" stroke="#DEC184" stroke-width="1.2"/></svg>
+    <div class="wrap">
+      <div class="logo-stage" aria-hidden="true">
+        <div class="rays"></div><div class="halo"></div><div class="ring"></div>
+        <div class="medal"><img src="logo.webp" alt="" width="190" height="190"></div>
+      </div>
+      <span class="badge fade" style="animation-delay:.9s"><i>NEW YEAR EVENT</i> · 선착순 무료</span>
+      <h1 class="fade" style="animation-delay:1.05s"><span class="y">2027년,</span>나는 어떤 해가 될까?</h1>
+      <p class="sub fade" style="animation-delay:1.2s">타고난 <b>사주 오행과 별자리</b>로 본<br>나의 새해 운세 흐름과 <b>행운의 향</b>을<br>‘새해 운세 리포트’로 <b>무료로</b> 보내 드려요.</p>
+      <a class="cta fade" href="#apply" style="animation-delay:1.35s">지금 무료로 받아보기 →<small>생년월일만 · 1분이면 끝</small></a>
+      <p class="micro fade" style="animation-delay:1.5s">📱 전자책 앱으로 · 7개 언어 · 인터넷 없이도</p>
+      <ul class="perks fade" style="animation-delay:1.6s">
+        <li><b>🎁 무료</b>새해맞이 한정</li>
+        <li><b>🕖 하루 5명</b>선착순 발행</li>
+        <li class="hot"><b>⏳ 12/24(목)</b>마감 <span data-dday hidden></span></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- 2. 공감 -->
+  <section class="blk">
+    <div class="wrap">
+      <p class="eyebrow rv">2027 · 丁未年</p>
+      <h2 class="rv">새해를 앞두고,<br>이런 마음 드시나요?</h2>
+      <ul class="worries">
+        <li class="rv"><span class="dot" style="background:#6FB58A">木</span><span>내년엔 <b>일이 술술 풀릴지</b> 궁금하다</span></li>
+        <li class="rv"><span class="dot" style="background:#DDAA4A">土</span><span>이직·사업·시험, <b>결정할 일</b>이 있다</span></li>
+        <li class="rv"><span class="dot" style="background:#E46B55">火</span><span>연애·결혼·가족 <b>운이 마음에 걸린다</b></span></li>
+        <li class="rv"><span class="dot" style="background:#4C7FD0">水</span><span>올해보다 <b>내년은 더 잘되고 싶다</b></span></li>
+      </ul>
+      <p class="then rv">하나라도 해당된다면,<br><b>새해가 오기 전에 <span class="mark">내 운의 흐름부터</span> 확인해 보세요.</b></p>
+    </div>
+  </section>
+
+  <!-- 3. 리포트에 담기는 내용 -->
+  <section class="blk dark">
+    <div class="wrap">
+      <p class="eyebrow rv" style="color:var(--gold)">FREE FORTUNE REPORT</p>
+      <h2 class="rv">새해 운세 리포트에<br>담기는 내용</h2>
+      <p class="lead rv">사주 오행 × 별자리 × 행운의 향</p>
+      <svg class="wheel rv" viewBox="0 0 230 230" aria-hidden="true">
+        <defs><radialGradient id="h"><stop offset="0" stop-color="#F3D99A" stop-opacity=".7"/><stop offset="1" stop-color="#DEC184" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="115" cy="118" r="60" fill="url(#h)"/>
+        <path d="M115 30 L198 90 L166 188 L64 188 L32 90 Z" fill="none" stroke="#DEC184" stroke-width="2"/>
+        <path d="M115 30 L166 188 L32 90 L198 90 L64 188 Z" fill="none" stroke="#DEC184" stroke-width="1" opacity=".4"/>
+        <g font-family="Noto Serif KR, serif" font-weight="900" font-size="22" text-anchor="middle">
+          <circle cx="115" cy="30" r="25" fill="#6FB58A"/><text x="115" y="38" fill="#fff">木</text>
+          <circle cx="198" cy="90" r="25" fill="#E46B55"/><text x="198" y="98" fill="#fff">火</text>
+          <circle cx="166" cy="188" r="25" fill="#DDAA4A"/><text x="166" y="196" fill="#fff">土</text>
+          <circle cx="64" cy="188" r="25" fill="#EEE7D6"/><text x="64" y="196" fill="#1D2147">金</text>
+          <circle cx="32" cy="90" r="25" fill="#4C7FD0"/><text x="32" y="98" fill="#fff">水</text>
+        </g>
+        <path d="M115 104c.5 6 3.6 9.1 9.6 9.6-6 .5-9.1 3.6-9.6 9.6-.5-6-3.6-9.1-9.6-9.6 6-.5 9.1-3.6 9.6-9.6Z" fill="#F3DFAA"/>
+      </svg>
+      <ul class="items">
+        <li class="rv"><span class="no">1</span><div><h3>2027 정미년 나의 운세 흐름</h3><p>사주 오행과 별자리로 새해 운의 흐름을 한눈에</p></div></li>
+        <li class="rv"><span class="no">2</span><div><h3>새해 운을 북돋아 줄 행운의 향</h3><p>20가지 향 중에서 나에게 맞는 향을 골라 드려요</p></div></li>
+        <li class="rv"><span class="no">3</span><div><h3>새해 첫 루틴 향 사용 팁</h3><p>1월부터 바로 시작하는 나만의 휴식 습관</p></div></li>
+      </ul>
+      <p class="deliver rv">📲 카카오톡·문자로 안내해 드리고,<br>‘훼이맵 리포트’ 앱에서 전자책으로 펼쳐 봐요.</p>
+      <a class="cta rv" href="#apply">무료 리포트 신청하기 →<small>하루 5명 선착순</small></a>
+    </div>
+  </section>
+
+  <!-- 3-1. 리포트 앱(전자책) -->
+  <section class="blk app-sec">
+    <div class="wrap">
+      <p class="eyebrow rv">FATEMAP REPORT APP</p>
+      <h2 class="rv">종이 대신,<br><span class="mark">내 손안의 운세 전자책</span></h2>
+      <p class="lead rv">로그인 한 번이면 내 휴대폰에 저장돼서<br>인터넷이 없어도 언제든 펼쳐 볼 수 있어요.</p>
+
+      <div class="phone rv" aria-hidden="true">
+        <div class="screen">
+          <div class="bar-top"><b>2027 운세 전광판</b><img src="logo.webp" alt=""></div>
+          <div class="mo"><div><small>다가오는 달</small><b>1월<i>辛丑</i></b></div><span>보통</span></div>
+          <div class="bars">
+            <i class="n on" style="--h:38%"></i><i class="n" style="--h:38%;transition-delay:.04s"></i><i class="u" style="--h:62%;transition-delay:.08s"></i><i class="n" style="--h:38%;transition-delay:.12s"></i>
+            <i class="c" style="--h:22%;transition-delay:.16s"></i><i class="u" style="--h:62%;transition-delay:.2s"></i><i class="u" style="--h:62%;transition-delay:.24s"></i><i class="c" style="--h:22%;transition-delay:.28s"></i>
+            <i class="b" style="--h:92%;transition-delay:.32s"></i><i class="u" style="--h:62%;transition-delay:.36s"></i><i class="u" style="--h:62%;transition-delay:.4s"></i><i class="n" style="--h:38%;transition-delay:.44s"></i>
+          </div>
+          <div class="nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+          <div class="legend"><span><em style="background:#D9B45E"></em>최고</span><span><em style="background:#79C29A"></em>상승</span><span><em style="background:#7C77B0"></em>보통</span><span><em style="background:#E07A68"></em>주의</span></div>
+          <div class="tiles">
+            <div style="--c:#79C29A"><small>▲ 타고난 기질</small><s></s><s></s></div>
+            <div style="--c:#D9B45E"><small>● 대운 10년</small><s></s><s></s></div>
+            <div style="--c:#7C77B0"><small>◆ 일·사업</small><s></s><s></s></div>
+            <div style="--c:#79C29A"><small>★ 인연·결혼</small><s></s><s></s></div>
+          </div>
+          <div class="chips2"><span>★ 기회의 달</span><span>△ 주의할 달</span></div>
+          <div class="resume"><b>이어 읽기</b><small>CHAPTER 1 · 기질<br>13%</small></div>
+          <div class="prog"><i></i></div>
+          <div class="btns"><span>목차 보기</span><span>소리로 듣기 ▶</span><span>큰 글씨 가</span><span>🌐 언어</span></div>
+        </div>
+      </div>
+
+      <ul class="feats">
+        <li class="rv"><span class="ic">⤓</span><b>인터넷 없이도</b>한 번 받아 두면 비행기 안, 지하철에서도 열려요</li>
+        <li class="rv"><span class="ic">🌐</span><b>7개 언어 지원</b>외국인 가족·친구와 함께 보기 좋아요</li>
+        <li class="rv"><span class="ic">▶</span><b>소리로 듣기</b>눈이 피곤할 땐 귀로, 언어별 음성으로</li>
+        <li class="rv"><span class="ic">가</span><b>큰 글씨 모드</b>부모님도 편하게 읽으세요</li>
+        <li class="rv"><span class="ic">▥</span><b>열두 달 운세 전광판</b>기회의 달·주의할 달을 한눈에</li>
+        <li class="rv"><span class="ic">✎</span><b>형광펜·메모·책갈피</b>휴대폰을 바꿔도 읽던 곳부터 이어서</li>
+      </ul>
+      <ul class="langs rv"><li>한국어</li><li>English</li><li>日本語</li><li>中文</li><li>Tiếng Việt</li><li>Монгол</li><li>ไทย</li></ul>
+      <p class="wait rv">🔒 카카오·구글 간편 로그인 · 내 리포트는 나만 볼 수 있어요</p>
+    </div>
+  </section>
+
+  <!-- 4. 받는 방법 + 소개 -->
+  <section class="blk">
+    <div class="wrap">
+      <p class="eyebrow rv">HOW IT WORKS</p>
+      <h2 class="rv">받는 방법은 간단해요</h2>
+      <ol class="steps">
+        <li class="rv"><b>신청서 작성</b>생년월일만<br>1분이면 끝</li>
+        <li class="rv"><b>대표가 직접</b>읽고 다듬어<br>리포트 작성</li>
+        <li class="rv"><b>앱에서 열기</b>카톡·문자 안내 받고<br>전자책으로 읽기</li>
+      </ol>
+      <p class="wait rv">하루 5명이 넘으면 대기 순서대로 다음 날 차례차례 보내 드려요.<br><b style="color:var(--navy)">일찍 신청할수록 빨리 받아요!</b></p>
+
+      <div class="about rv">
+        <img src="logo.webp" alt="훼이맵 로고" width="84" height="84" loading="lazy">
+        <p><b style="color:var(--navy)">훼이맵(FateMap)</b>은 사주·오행과 별자리, 아로마테라피를 엮어 ‘향으로 그리는 나의 지도’를 만드는 아로마테라피 브랜드예요. 2005년부터 향을 공부해 온 대표가 리포트를 직접 읽고 다듬어 보내 드려요.</p>
+      </div>
+      <ul class="creds rv">
+        <li>맞춤형화장품조제관리사(국가자격)</li><li>미용사 피부(국가기술자격)</li><li>아로마테라피전문가 1급</li><li>저서 6권</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. 신청서 -->
+  <section id="apply" class="blk" style="padding-top:8px">
+    <div class="wrap" style="padding:0 10px">
+      <div class="apply-head">
+        <p class="eyebrow" style="color:var(--gold)">APPLY · 1 MINUTE</p>
+        <h2>새해 운세 리포트 무료 신청</h2>
+        <p>🕖 하루 5명 선착순 · <span class="hot">⏳ 12월 24일(목) 마감 <span data-dday hidden></span></span></p>
+      </div>
+      <div class="form-box">
+        <!-- 탈리 폼 Qo5z0G (제목은 위에 따로 있어서 숨김) -->
+        <iframe data-tally-src="https://tally.so/embed/Qo5z0G?hideTitle=1&transparentBackground=1&dynamicHeight=1"
+                loading="lazy" width="100%" height="900" title="새해 운세 리포트 무료 신청"></iframe>
+      </div>
+      <p class="fine">신청 칸이 보이지 않으면 <a href="https://tally.so/r/Qo5z0G" target="_blank" rel="noopener">새 창에서 열기</a></p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      아로마테라피는 일상의 휴식을 위한 셀프케어이며,<br>의학적 진단이나 치료를 대신하지 않습니다.<br>
+      문의 <a href="tel:010-5270-6833">010-5270-6833</a> · 인스타그램 <a href="https://www.instagram.com/joyhealing6833/" target="_blank" rel="noopener">@joyhealing6833</a><br>
+      <a href="../">훼이맵 홈페이지</a> · <a href="../terms.html">이용약관</a> · <a href="../privacy.html">개인정보처리방침</a>
+    </div>
+  </footer>
+
+  <!-- 휴대폰 아래 고정 신청 버튼 -->
+  <div class="sticky" id="sticky"><a class="cta" href="#apply">지금 무료로 받아보기 →<small>하루 5명 선착순</small></a></div>
+
   <script>
+    /* 마감까지 남은 날 (한국 시간 기준, 12/24 끝날 때까지) */
+    (function () {
+      var end = Date.UTC(2026, 11, 24, 15, 0, 0);            // 2026-12-25 00:00 KST
+      var left = Math.ceil((end - Date.now()) / 86400000);
+      var label = left > 1 ? 'D-' + (left - 1) : left === 1 ? '오늘 마감' : '마감';
+      if (left <= 1 && left > 0) label = '오늘 마감';
+      document.querySelectorAll('[data-dday]').forEach(function (e) { e.textContent = label; e.hidden = false; });
+    })();
+
+    /* 스크롤하면 하나씩 나타나기 */
+    (function () {
+      var els = document.querySelectorAll('.rv');
+      if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+      var io = new IntersectionObserver(function (list) {
+        list.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+      }, { threshold: .15 });
+      els.forEach(function (e) { io.observe(e); });
+    })();
+
+    /* 아래 고정 버튼: 첫 화면을 지나면 보이고, 신청서가 보이면 숨김 */
+    (function () {
+      var st = document.getElementById('sticky'), hero = document.querySelector('.hero'), apply = document.getElementById('apply');
+      if (!('IntersectionObserver' in window)) return;
+      var heroOut = false, applyIn = false;
+      var upd = function () { st.classList.toggle('show', heroOut && !applyIn); };
+      new IntersectionObserver(function (l) { heroOut = !l[0].isIntersecting; upd(); }).observe(hero);
+      new IntersectionObserver(function (l) { applyIn = l[0].isIntersecting; upd(); }, { threshold: .05 }).observe(apply);
+    })();
+
+    /* 탈리 신청서 불러오기 */
     var d = document, w = "https://tally.so/widgets/embed.js";
     var v = function () {
       if (typeof Tally !== "undefined") { Tally.loadEmbeds(); }

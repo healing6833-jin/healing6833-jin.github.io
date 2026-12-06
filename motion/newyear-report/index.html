@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새해 운세 리포트 15초 광고 영상 | 훼이맵</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../img/logo-sm.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+KR:wght@600;700;900&display=block" rel="stylesheet">
+<style>
+  /* ─────────────────────────────────────────────
+     훼이맵 · 새해 운세 리포트 15초 광고 영상
+     화면 비율 (주소 뒤에 붙이기)
+       (없음)    가로 16:9  유튜브·홈페이지
+       ?v=port   세로 9:16  릴스·스토리·쇼츠·당근
+       ?v=feed   세로 4:5   인스타·페북 피드 광고
+       ?v=sq     정사각 1:1 당근·피드
+       &t=7      7초 장면에서 멈춰 보기(확인용)
+     스페이스바 / '다시 보기' → 처음부터 재생
+     ───────────────────────────────────────────── */
+  html, body { margin:0; height:100%; background:#0b0d1f; overflow:hidden; }
+  svg#stage { display:block; width:100vw; height:100vh; }
+  #ui { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); display:flex; flex-wrap:wrap; justify-content:center; gap:6px;
+        font:700 13px 'Noto Sans KR', sans-serif; transition:opacity .4s; z-index:2; width:max-content; max-width:96vw; }
+  #ui button, #ui a { border:0; border-radius:999px; padding:9px 14px; cursor:pointer; font:inherit; text-decoration:none; background:#2B3062; color:#F5EEE2; }
+  #ui button { background:#DEC184; color:#1D2147; }
+  #ui a.on { outline:2px solid #DEC184; }
+  body.hide #ui { opacity:0; pointer-events:none; }
+  body.hide { cursor:none; }
+</style>
+</head>
+<body>
+<svg id="stage" preserveAspectRatio="xMidYMid meet" aria-label="훼이맵 새해 운세 리포트 광고 영상"></svg>
+<div id="ui">
+  <button id="replay">▶ 다시 보기</button>
+  <a href="?" data-v="land">가로 16:9</a>
+  <a href="?v=port" data-v="port">세로 9:16</a>
+  <a href="?v=feed" data-v="feed">피드 4:5</a>
+  <a href="?v=sq" data-v="sq">정사각 1:1</a>
+</div>
+
+<script>
+(async function () {
+  /* ───── 1. 화면 비율 ───── */
+  const Q = new URLSearchParams(location.search);
+  const V = ['port', 'feed', 'sq'].includes(Q.get('v')) ? Q.get('v') : 'land';
+  const SIZE = { land: [1920, 1080], port: [1080, 1920], feed: [1080, 1350], sq: [1080, 1080] }[V];
+  const W = SIZE[0], H = SIZE[1];
+  // 모든 장면은 1080×1350 '중심 판' 위에 그리고, 비율에 맞춰 줄이거나 옮겨 놓음
+  const CORE = { land: [.8, 528, 0], port: [1, 0, 285], feed: [1, 0, 0], sq: [.8, 108, 0] }[V];
+  const CORE_T = `translate(${CORE[1]} ${CORE[2]}) scale(${CORE[0]})`;
+  const FREEZE = Q.has('t') ? parseFloat(Q.get('t')) : null;
+  const DUR = 15;
+
+  const C = { navy:'#1D2147', navy2:'#2B3062', gold:'#DEC184', goldD:'#A9843F', goldS:'#E7D4A4', cream:'#F5EEE2', ink:'#2a2a2a', gray:'#6b6b78' };
+  const SERIF = "'Noto Serif KR', serif", SANS = "'Noto Sans KR', sans-serif", LATIN = "'Cormorant Garamond', serif";
+  const LOGO = '../../card-logo.png';
+
+  const E = {
+    lin: p => p,
+    out: p => 1 - Math.pow(1 - p, 3),
+    inOut: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+    back: p => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); },
+    expo: p => p === 1 ? 1 : 1 - Math.pow(2, -10 * p)
+  };
+  const cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const seg = (t, s, d, ease = E.lin) => ease(cl((t - s) / d));
+
+  /* ───── 2. 글꼴·로고 미리 불러오기 ───── */
+  const KO = '훼이맵새해운세리포트무료나는어떤될까가오면누구나궁금하죠일은술술풀릴좋인연이찾아올돈들어건강괜찮을전에미리확인하세요타고난사주오행별자리로정미년내의흐름한눈흐름생월만신청분끝가지향중추천행운하루명선착순목마감지금받아보기부터이벤트도장木火土金水丁未年나무불흙쇠물,?!·()×/—→0123456789';
+  const logoImg = new Image(); logoImg.src = LOGO;
+  try {
+    await Promise.race([
+      Promise.all([
+        ...['900', '700', '600'].map(w => document.fonts.load(`${w} 80px "Noto Serif KR"`, KO)),
+        ...['500', '700', '900'].map(w => document.fonts.load(`${w} 40px "Noto Sans KR"`, KO)),
+        document.fonts.load(`italic 600 40px "Cormorant Garamond"`, 'NEW YEAR EVENT FATEMAP 2027·'),
+        document.fonts.load(`600 40px "Cormorant Garamond"`, 'FREE FORTUNE REPORT 2027'),
+        logoImg.decode().catch(() => {})
+      ]),
+      new Promise(r => setTimeout(r, 6000))
+    ]);
+    await document.fonts.ready;
+  } catch (e) {}
+
+  /* ───── 3. 그리기 도구 ───── */
+  const svg = document.getElementById('stage');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, a = {}, par = svg) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (par) par.appendChild(e); return e; };
+  const tx = (str, a, par) => { const e = el('text', a, par); e.textContent = str; return e; };
+  const ts = (str, a, par) => { const e = el('tspan', a, par); e.textContent = str; return e; };
+  const tr = (e, s) => e.setAttribute('transform', s);
+  const op = (e, v) => e.setAttribute('opacity', (+v).toFixed(3));
+  const place = (e, x, anchor) => { const len = e.getComputedTextLength(); const sx = anchor === 'middle' ? x - len / 2 : x; e.setAttribute('x', sx); e.setAttribute('text-anchor', 'start'); return { x: sx, len }; };
+  const rise = (e, t, s, d = .6, dy = 30) => { const p = seg(t, s, d, E.out); op(e, p); tr(e, `translate(0 ${dy * (1 - p)})`); };
+  const pop = (e, x, y, t, s, d = .5) => tr(e, `translate(${x} ${y}) scale(${Math.max(0, seg(t, s, d, E.back))})`);
+  // 장면 묶음: 바깥(움직임용) + 안쪽(중심 판 위치)
+  const scene = (par = svg) => { const o = el('g', {}, par); const c = el('g', { transform: CORE_T }, o); return { o, c }; };
+  let seed = 2027;
+  const R = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+  const U = []; const on = f => U.push(f);
+
+  const defs = el('defs');
+  defs.innerHTML = `
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#30377A"/><stop offset=".55" stop-color="#1D2147"/><stop offset="1" stop-color="#0D0F27"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8EBC6"/><stop offset=".5" stop-color="#E3C687"/><stop offset="1" stop-color="#B38C45"/></linearGradient>
+    <linearGradient id="goldH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B38C45"/><stop offset=".5" stop-color="#F3DFAA"/><stop offset="1" stop-color="#B38C45"/></linearGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#F3D99A" stop-opacity=".75"/><stop offset=".45" stop-color="#DEC184" stop-opacity=".28"/><stop offset="1" stop-color="#DEC184" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ray" cx="50%" cy="50%" r="50%"><stop offset=".15" stop-color="#FFF3CF" stop-opacity=".9"/><stop offset="1" stop-color="#DEC184" stop-opacity="0"/></radialGradient>
+    <linearGradient id="shineG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="bigGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="20" stdDeviation="26" flood-color="#1D2147" flood-opacity=".2"/></filter>`;
+
+  /* ───── 4. 배경: 밤하늘·별·별자리 ───── */
+  el('rect', { width: W, height: H, fill: 'url(#bg)' });
+  const haloBg = el('circle', { cx: W / 2, cy: H * .42, r: Math.max(W, H) * .5, fill: 'url(#halo)', opacity: 0 });
+  on(t => op(haloBg, .3 * seg(t, 0, 1.5, E.out)));
+  const gStars = el('g');
+  const stars = [];
+  for (let i = 0; i < 140; i++) {
+    const s = el('circle', { cx: R() * W, cy: R() * H, r: (.7 + R() * 2.2).toFixed(2), fill: R() < .22 ? C.gold : '#fff' }, gStars);
+    stars.push({ e: s, a: R() * .9, b: .3 + R() * .6, sp: 1 + R() * 3, ph: R() * 6.28 });
+  }
+  on(t => { for (const s of stars) op(s.e, s.b * seg(t, s.a, .5) * (.55 + .45 * Math.sin(t * s.sp + s.ph))); });
+
+  const band = (y1, y2, n) => Array.from({ length: n }, (_, i) => [(.04 + .92 * i / (n - 1)) * W, (i % 2 ? y1 : y2) * H]);
+  const nPts = W > H ? 8 : 6;
+  const tb = V === 'port' ? [.05, .1] : [.04, .1], bb = V === 'port' ? [.9, .95] : [.9, .96];
+  const gCons = el('g');
+  const cons = [band(tb[0], tb[1], nPts), band(bb[0], bb[1], nPts)].map(P => {
+    const path = el('path', { d: 'M' + P.map(p => p.join(' ')).join(' L'), fill: 'none', stroke: C.gold, 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: .7 }, gCons);
+    const len = path.getTotalLength(); path.setAttribute('stroke-dasharray', len);
+    let acc = 0; const fr = [0];
+    for (let i = 1; i < P.length; i++) { acc += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); fr.push(acc / len); }
+    const nodes = P.map(p => el('circle', { cx: p[0], cy: p[1], r: 0, fill: '#fff', filter: 'url(#glow)' }, gCons));
+    const head = el('circle', { r: 7, fill: '#FFF6DA', filter: 'url(#glow)', opacity: 0 }, gCons);
+    return { path, len, fr, nodes, head };
+  });
+  on(t => {
+    const p = seg(t, .1, 2.4, E.inOut);
+    for (const c of cons) {
+      c.path.setAttribute('stroke-dashoffset', c.len * (1 - p));
+      const pt = c.path.getPointAtLength(c.len * p);
+      c.head.setAttribute('cx', pt.x); c.head.setAttribute('cy', pt.y); op(c.head, p > 0 && p < 1 ? 1 : 0);
+      c.nodes.forEach((n, i) => n.setAttribute('r', Math.max(0, 5 * E.back(cl((p - c.fr[i]) / .06))).toFixed(2)));
+    }
+    op(gCons, t < 12 ? 1 - .55 * seg(t, 2.8, .5) : .45 + .45 * seg(t, 12.6, .8));
+  });
+
+  /* ───── 5. 장면 1 · 훅(0~2.9초): "2027년, 나는 어떤 해가 될까?" ───── */
+  const s1 = scene();
+  const badge1 = el('g', {}, s1.c);
+  const b1t = tx('', { y: 13, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 700, 'font-size': 36, fill: C.navy }, badge1);
+  ts('NEW YEAR EVENT', { 'font-family': LATIN, 'font-style': 'italic', 'font-weight': 600, 'font-size': 38 }, b1t);
+  ts('  ·  선착순 무료', {}, b1t);
+  const b1w = b1t.getComputedTextLength() + 80;
+  badge1.insertBefore(el('rect', { x: -b1w / 2, y: -38, width: b1w, height: 76, rx: 38, fill: 'url(#goldH)' }, null), b1t);
+  const SA = '2027년,', SB = '나는 어떤 해가 될까?';
+  const fsA = 200, fsB = 88, yA = 640, yB = 790;
+  const tA = tx(SA, { y: yA, 'font-family': SERIF, 'font-weight': 900, 'font-size': fsA, fill: 'url(#gold)' }, s1.c);
+  const tB = tx(SB, { y: yB, 'font-family': SERIF, 'font-weight': 900, 'font-size': fsB, fill: '#fff' }, s1.c);
+  const mA = place(tA, 540, 'middle'), mB = place(tB, 540, 'middle');
+  const cur = el('rect', { width: 6, fill: C.gold, opacity: 0 }, s1.c);
+  on(t => {
+    pop(badge1, 540, 360, t, .15, .5);
+    const nA = Math.round(SA.length * seg(t, .35, .5)), nB = Math.round(SB.length * seg(t, .95, .95));
+    tA.textContent = SA.slice(0, nA); tB.textContent = SB.slice(0, nB);
+    const onB = t >= .92, e = onB ? tB : tA, m = onB ? mB : mA, fs = onB ? fsB : fsA, yy = onB ? yB : yA, n = onB ? nB : nA;
+    cur.setAttribute('x', m.x + (n > 0 ? e.getComputedTextLength() : 0) + 10);
+    cur.setAttribute('y', yy - fs * .82); cur.setAttribute('height', fs * .95);
+    op(cur, t > .3 && t < 2.7 ? (Math.floor(t * 3) % 2 ? .2 : 1) : 0);
+    const o = seg(t, 2.6, .35, E.inOut); op(s1.o, 1 - o); tr(s1.o, `translate(0 ${-60 * o})`);
+  });
+
+  /* ───── 6. 장면 2 · 공감(2.9~6.3초): 누구나 궁금한 네 가지 ───── */
+  const s2 = scene();
+  const q0 = tx('새해가 오면, 누구나 궁금하죠', { x: 540, y: 300, 'text-anchor': 'middle', 'font-family': SERIF, 'font-weight': 700, 'font-size': 44, fill: C.goldS }, s2.c);
+  const QS = [
+    { h: '木', c: '#6FB58A', s: '하는 일은 ', b: '술술 풀릴까?' },
+    { h: '火', c: '#E46B55', s: '좋은 ', b: '인연이 찾아올까?' },
+    { h: '金', c: '#E9DFC6', tc: C.navy, s: '올해보다 ', b: '돈은 더 들어올까?' },
+    { h: '水', c: '#4C7FD0', s: '우리 가족 ', b: '건강은 괜찮을까?' }
+  ];
+  const rows = QS.map((q, i) => {
+    const g = el('g', {}, s2.c);
+    el('rect', { x: 0, y: -54, width: 880, height: 108, rx: 54, fill: '#2B3062', 'fill-opacity': .85, stroke: C.gold, 'stroke-opacity': .45, 'stroke-width': 2 }, g);
+    el('circle', { cx: 56, cy: 0, r: 36, fill: q.c }, g);
+    tx(q.h, { x: 56, y: 13, 'text-anchor': 'middle', 'font-family': SERIF, 'font-weight': 900, 'font-size': 38, fill: q.tc || '#fff' }, g);
+    const t = tx('', { x: 116, y: 16, 'font-family': SANS, 'font-weight': 500, 'font-size': 46, fill: '#fff' }, g);
+    ts(q.s, {}, t); ts(q.b, { 'font-weight': 900, fill: C.gold }, t);
+    return { g, y: 430 + i * 135, s: 3.05 + i * .55 };
+  });
+  const hl2 = el('rect', { fill: C.gold, opacity: .4, height: 34, width: 0 }, s2.c);
+  const q5 = tx('새해 전에, 미리 확인하세요', { y: 1020, 'font-family': SERIF, 'font-weight': 900, 'font-size': 66, fill: '#fff' }, s2.c);
+  const m5 = place(q5, 540, 'middle');
+  const hl2x = m5.x + q5.getSubStringLength(0, 7) - 8, hl2w = q5.getSubStringLength(7, 5) + 16;
+  hl2.setAttribute('x', hl2x); hl2.setAttribute('y', 1020 - 26);
+  on(t => {
+    op(s2.o, t < 2.85 ? 0 : 1 - seg(t, 6.0, .35, E.inOut));
+    tr(s2.o, `translate(0 ${-60 * seg(t, 6.0, .35, E.inOut)})`);
+    rise(q0, t, 2.9, .4, 20);
+    rows.forEach((r, i) => {
+      const p = seg(t, r.s, .5, E.back), dir = i % 2 ? -1 : 1;
+      tr(r.g, `translate(${100 + dir * 160 * (1 - p)} ${r.y})`); op(r.g, cl(seg(t, r.s, .25)));
+    });
+    rise(q5, t, 5.2, .4, 24);
+    hl2.setAttribute('width', hl2w * seg(t, 5.5, .4, E.inOut));
+  });
+
+  /* ───── 7. 장면 3 · 해답(6.3~9.2초): 사주 오행 × 별자리 ───── */
+  const s3 = scene();
+  const OH = [
+    { h: '木', k: '나무', c: '#6FB58A' }, { h: '火', k: '불', c: '#E46B55' }, { h: '土', k: '흙', c: '#DDAA4A' },
+    { h: '金', k: '쇠', c: '#EEE7D6', tc: C.navy }, { h: '水', k: '물', c: '#4C7FD0' }
+  ];
+  const PC = { x: 540, y: 480, R: 235, r: 84 };
+  const pos = OH.map((_, i) => { const a = (-90 + i * 72) * Math.PI / 180; return [PC.x + PC.R * Math.cos(a), PC.y + PC.R * Math.sin(a)]; });
+  const penta = el('path', { d: 'M' + pos.map(p => p.join(' ')).join(' L') + ' Z', fill: 'none', stroke: C.gold, 'stroke-width': 3, opacity: .85 }, s3.c);
+  const pstar = el('path', { d: 'M' + [0, 2, 4, 1, 3].map(i => pos[i].join(' ')).join(' L') + ' Z', fill: 'none', stroke: C.gold, 'stroke-width': 1.5, opacity: .35 }, s3.c);
+  const lines = [[penta, 7.0, .7], [pstar, 7.4, .7]].map(([p, s, d]) => { const L = p.getTotalLength(); p.setAttribute('stroke-dasharray', L); return { p, s, d, L }; });
+  const ctr = el('circle', { cx: PC.x, cy: PC.y, r: 120, fill: 'url(#halo)', opacity: 0 }, s3.c);
+  const orbs = OH.map((o, i) => {
+    const g = el('g', { transform: `translate(${pos[i][0]} ${pos[i][1]})` }, s3.c);
+    const ring = el('circle', { r: PC.r, fill: 'none', stroke: o.c, 'stroke-width': 4, opacity: 0 }, g);
+    const sp = []; for (let k = 0; k < 8; k++) sp.push({ e: el('circle', { r: 0, fill: o.c }, g), a: k * Math.PI / 4 + i });
+    const b = el('g', { transform: 'scale(0)' }, g);
+    el('circle', { r: PC.r, fill: o.c }, b);
+    el('circle', { r: PC.r - 8, fill: 'none', stroke: '#fff', 'stroke-opacity': .45, 'stroke-width': 2 }, b);
+    tx(o.h, { y: 14, 'text-anchor': 'middle', 'font-family': SERIF, 'font-weight': 900, 'font-size': 68, fill: o.tc || '#fff' }, b);
+    tx(o.k, { y: 52, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 700, 'font-size': 22, fill: o.tc || '#fff', opacity: .9 }, b);
+    return { ring, sp, b, s: 6.4 + i * .14 };
+  });
+  const hl3 = el('rect', { fill: C.gold, opacity: .42, height: 30, width: 0 }, s3.c);
+  const l1 = tx('타고난 사주 오행 × 별자리로', { y: 900, 'font-family': SANS, 'font-weight': 500, 'font-size': 50, fill: '#fff' }, s3.c);
+  const ml1 = place(l1, 540, 'middle');
+  const hl3x = ml1.x + l1.getSubStringLength(0, 4) - 6, hl3w = l1.getSubStringLength(4, 11) + 12;
+  hl3.setAttribute('x', hl3x); hl3.setAttribute('y', 900 - 22);
+  const l2 = tx('2027 정미년(丁未年)', { x: 540, y: 1025, 'text-anchor': 'middle', 'font-family': SERIF, 'font-weight': 900, 'font-size': 96, fill: 'url(#gold)' }, s3.c);
+  const l3 = tx('내 운의 흐름을 한눈에', { x: 540, y: 1115, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 500, 'font-size': 42, fill: '#fff', opacity: 0 }, s3.c);
+  on(t => {
+    op(s3.o, t < 6.2 ? 0 : 1 - seg(t, 8.85, .3, E.inOut));
+    orbs.forEach(o => {
+      tr(o.b, `scale(${Math.max(0, seg(t, o.s, .5, E.back))})`);
+      const q = seg(t, o.s + .08, .65, E.out), live = q > 0 && q < 1;
+      o.ring.setAttribute('r', PC.r * (1 + .9 * q)); op(o.ring, live ? (1 - q) * .9 : 0);
+      o.sp.forEach(s => { const d = PC.r * (1.05 + 1.1 * q); s.e.setAttribute('cx', Math.cos(s.a) * d); s.e.setAttribute('cy', Math.sin(s.a) * d); s.e.setAttribute('r', live ? 5 * (1 - q) : 0); });
+    });
+    lines.forEach(l => l.p.setAttribute('stroke-dashoffset', l.L * (1 - seg(t, l.s, l.d, E.inOut))));
+    op(ctr, seg(t, 7.2, .6) * (.8 + .2 * Math.sin(t * 5)));
+    rise(l1, t, 7.0, .45); rise(l2, t, 7.35, .45); rise(l3, t, 7.8, .45);
+    hl3.setAttribute('width', hl3w * seg(t, 7.6, .45, E.inOut));
+  });
+
+  /* ───── 8. 장면 4 · 제안(9.0~12.6초): 무료 리포트 카드 ───── */
+  const gC = el('g');
+  el('rect', { width: W, height: H, fill: C.cream }, gC);
+  el('rect', { x: -40, width: 40, height: H, fill: 'url(#goldH)' }, gC);
+  el('rect', { x: W, width: 40, height: H, fill: 'url(#goldH)' }, gC);
+  const cClip = el('clipPath', { id: 'cClip' }, defs); el('rect', { width: W, height: H }, cClip);
+  const deco = el('g', { 'clip-path': 'url(#cClip)' }, gC);
+  el('circle', { cx: W * .1, cy: H * .12, r: Math.max(W, H) * .2, fill: C.gold, opacity: .16 }, deco);
+  el('circle', { cx: W * .92, cy: H * .9, r: Math.max(W, H) * .22, fill: C.navy, opacity: .06 }, deco);
+  on(t => {
+    const x = t < 11 ? lerp(-W - 40, 0, seg(t, 9.0, .5, E.inOut)) : lerp(0, W + 40, seg(t, 12.3, .5, E.inOut));
+    tr(gC, `translate(${x} 0)`);
+  });
+  const s4 = scene(gC);
+  const CD = { x: 80, y: 130, w: 920, h: 1090 }, Y = v => CD.y + v, cx = 540;
+  const card = el('g', {}, s4.c);
+  el('rect', { x: CD.x, y: CD.y, width: CD.w, height: CD.h, rx: 40, fill: '#fff', filter: 'url(#shadow)' }, card);
+  el('rect', { x: CD.x + 16, y: CD.y + 16, width: CD.w - 32, height: CD.h - 32, rx: 28, fill: 'none', stroke: C.gold, 'stroke-width': 2 }, card);
+  const c1 = tx('2027 FREE FORTUNE REPORT', { x: cx, y: Y(100), 'text-anchor': 'middle', 'font-family': LATIN, 'font-weight': 600, 'font-size': 34, 'letter-spacing': 6, fill: C.goldD }, card);
+  const c2 = tx('새해 운세 리포트', { x: cx, y: Y(210), 'text-anchor': 'middle', 'font-family': SERIF, 'font-weight': 900, 'font-size': 96, fill: C.navy }, card);
+  const dv = el('rect', { y: Y(250), height: 3, fill: C.gold }, card);
+  const stY = Y(395);
+  const stRing = el('circle', { cx, cy: stY, r: 115, fill: 'none', stroke: C.gold, 'stroke-width': 5, opacity: 0 }, card);
+  const stamp = el('g', {}, card);
+  el('circle', { r: 115, fill: 'url(#gold)' }, stamp);
+  el('circle', { r: 101, fill: 'none', stroke: '#fff', 'stroke-opacity': .75, 'stroke-width': 2, 'stroke-dasharray': '7 7' }, stamp);
+  tx('무료', { y: 30, 'text-anchor': 'middle', 'font-family': SERIF, 'font-weight': 900, 'font-size': 88, fill: C.navy }, stamp);
+  const BEN = [['2027 운세 흐름', ' — 사주 오행·별자리로'], ['나만의 행운의 향', ' — 20가지 향 중 추천'], ['생년월일만', ' — 신청은 1분이면 끝']];
+  const bens = BEN.map((b, i) => {
+    const g = el('g', {}, card);
+    el('circle', { cx: 0, cy: -12, r: 24, fill: C.navy }, g);
+    el('path', { d: 'M-11 -12 L-3 -3 L12 -21', fill: 'none', stroke: C.gold, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    const t = tx('', { x: 44, y: 0, 'font-family': SANS, 'font-weight': 500, 'font-size': 40, fill: C.gray }, g);
+    ts(b[0], { 'font-weight': 900, fill: C.navy }, t); ts(b[1], {}, t);
+    return { g, y: Y(600 + i * 95), s: 10.35 + i * .25 };
+  });
+  const benW = Math.max(...bens.map(b => b.g.getBBox().width));
+  const benX = cx - benW / 2 + 24;
+  const urg = el('g', {}, card);
+  const ut1 = tx('하루 5명 선착순 · 12/24(목) 마감', { y: 12, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 700, 'font-size': 36, fill: '#fff' }, urg);
+  const uw = ut1.getComputedTextLength() + 90;
+  urg.insertBefore(el('rect', { x: -uw / 2, y: -40, width: uw, height: 80, rx: 40, fill: '#C4473A' }, null), ut1);
+  on(t => {
+    rise(card, t, 9.35, .5, 90);
+    rise(c1, t, 9.55, .4, 20); rise(c2, t, 9.65, .4, 24);
+    const dw = 140 * seg(t, 9.85, .4, E.inOut); dv.setAttribute('x', cx - dw / 2); dv.setAttribute('width', dw);
+    const sp = seg(t, 9.95, .4, E.expo);
+    tr(stamp, `translate(${cx} ${stY}) rotate(-10) scale(${lerp(2.6, 1, sp)})`); op(stamp, sp);
+    const rq = seg(t, 10.2, .55, E.out); stRing.setAttribute('r', 115 + 100 * rq); op(stRing, rq > 0 && rq < 1 ? (1 - rq) : 0);
+    bens.forEach(b => { const p = seg(t, b.s, .4, E.out); op(b.g, p); tr(b.g, `translate(${benX + 40 * (1 - p)} ${b.y})`); });
+    const up = seg(t, 11.2, .45, E.back), beat = t > 11.65 ? 1 + .04 * Math.sin((t - 11.65) * 12) : 1;
+    tr(urg, `translate(${cx} ${Y(965)}) scale(${Math.max(0, up) * beat})`);
+  });
+
+  /* ───── 9. 장면 5 · 로고가 빛나며 돌아서 등장 + 신청 버튼(12.5~15초) ───── */
+  const s5 = scene();
+  const LC = { x: 540, y: 410, r: 185 };
+  const glow5 = el('circle', { cx: LC.x, cy: LC.y, r: 360, fill: 'url(#halo)', opacity: 0 }, s5.c);
+  const rays = el('g', { opacity: 0 }, s5.c);
+  let rd = '';
+  for (let i = 0; i < 16; i++) {
+    const a = i * Math.PI / 8, w = .07, L = 560;
+    rd += `M0 0 L${Math.cos(a - w) * L} ${Math.sin(a - w) * L} L${Math.cos(a + w) * L} ${Math.sin(a + w) * L} Z `;
+  }
+  el('path', { d: rd, fill: 'url(#ray)' }, rays);
+  const ring5 = el('circle', { cx: LC.x, cy: LC.y, r: LC.r, fill: 'none', stroke: C.gold, 'stroke-width': 4, opacity: 0 }, s5.c);
+  const sparks = Array.from({ length: 18 }, (_, i) => ({ e: el('circle', { r: 0, fill: i % 3 ? C.gold : '#fff', filter: 'url(#glow)' }, s5.c), a: i * Math.PI * 2 / 18 + .2, d: 1.5 + (i % 4) * .25 }));
+  const logo = el('g', { opacity: 0 }, s5.c);
+  el('circle', { r: LC.r + 18, fill: C.gold, filter: 'url(#bigGlow)', opacity: .9 }, logo);
+  el('circle', { r: LC.r + 6, fill: 'url(#gold)' }, logo);
+  el('image', { href: LOGO, x: -LC.r, y: -LC.r, width: LC.r * 2, height: LC.r * 2 }, logo);
+  const lClip = el('clipPath', { id: 'lClip' }, defs); el('circle', { r: LC.r }, lClip);
+  const lShineWrap = el('g', { 'clip-path': 'url(#lClip)' }, logo);
+  const lShine = el('rect', { y: -LC.r * 1.4, width: 110, height: LC.r * 2.8, fill: 'url(#shineG)' }, lShineWrap);
+  const brand = tx('', { x: 540, y: 715, 'text-anchor': 'middle', opacity: 0 }, s5.c);
+  ts('훼이맵', { 'font-family': SERIF, 'font-weight': 900, 'font-size': 92, fill: '#fff' }, brand);
+  ts('FateMap', { dx: 20, 'font-family': LATIN, 'font-style': 'italic', 'font-weight': 600, 'font-size': 70, fill: C.gold }, brand);
+  const slog = tx('새해 전에, 내 운의 흐름부터', { x: 540, y: 800, 'text-anchor': 'middle', 'font-family': SERIF, 'font-weight': 600, 'font-size': 48, fill: '#fff', opacity: 0 }, s5.c);
+  const cta = el('g', {}, s5.c);
+  const ctaT = tx('지금 무료로 받아보기  →', { y: 19, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 900, 'font-size': 54, fill: C.navy }, cta);
+  const cw = ctaT.getComputedTextLength() + 140;
+  const ctaClip = el('clipPath', { id: 'ctaClip' }, defs); el('rect', { x: -cw / 2, y: -62, width: cw, height: 124, rx: 62 }, ctaClip);
+  cta.insertBefore(el('rect', { x: -cw / 2, y: -62, width: cw, height: 124, rx: 62, fill: 'url(#gold)' }, null), ctaT);
+  cta.insertBefore(el('rect', { x: -cw / 2 - 10, y: -72, width: cw + 20, height: 144, rx: 72, fill: C.gold, filter: 'url(#bigGlow)', opacity: .55 }, null), cta.firstChild);
+  const ctaShineWrap = el('g', { 'clip-path': 'url(#ctaClip)' }, cta);
+  const ctaShine = el('rect', { y: -80, width: 90, height: 160, fill: 'url(#shineG)', transform: 'skewX(-20)' }, ctaShineWrap);
+  const tap = el('circle', { r: 0, fill: 'none', stroke: '#fff', 'stroke-width': 4, opacity: 0 }, s5.c);
+  const url = tx('fatemap.kr/report', { x: 540, y: 1100, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 700, 'font-size': 40, fill: C.goldS, opacity: 0 }, s5.c);
+  const small = tx('하루 5명 선착순 · 12/24(목) 마감', { x: 540, y: 1160, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 500, 'font-size': 30, fill: '#fff', opacity: 0 }, s5.c);
+  on(t => {
+    op(s5.o, t >= 12.45 ? 1 : 0);
+    // 로고: 작게 → 크게, 한 바퀴 반 돌며 등장
+    const p = seg(t, 12.55, 1.05, E.expo);
+    tr(logo, `translate(${LC.x} ${LC.y}) rotate(${-540 * (1 - p)}) scale(${lerp(.15, 1, p)})`);
+    op(logo, seg(t, 12.55, .25));
+    tr(rays, `translate(${LC.x} ${LC.y}) rotate(${t * 14})`);
+    op(rays, .5 * seg(t, 12.9, .6) * (.85 + .15 * Math.sin(t * 4)));
+    op(glow5, seg(t, 12.7, .7) * (.85 + .15 * Math.sin(t * 3.2)));
+    const q = seg(t, 13.35, .8, E.out), live = q > 0 && q < 1;
+    ring5.setAttribute('r', LC.r + 240 * q); op(ring5, live ? (1 - q) : 0);
+    sparks.forEach(s => {
+      const d = LC.r * (1 + s.d * q);
+      s.e.setAttribute('cx', LC.x + Math.cos(s.a) * d); s.e.setAttribute('cy', LC.y + Math.sin(s.a) * d);
+      s.e.setAttribute('r', live ? 6 * (1 - q) : 0);
+    });
+    lShine.setAttribute('x', lerp(-LC.r * 1.6, LC.r * 1.2, seg(t, 13.55, .7, E.inOut)));
+    lShine.setAttribute('transform', 'skewX(-20)');
+    rise(brand, t, 13.4, .5); rise(slog, t, 13.65, .5);
+    const cp = Math.max(0, seg(t, 13.9, .5, E.back)), beat = t > 14.4 ? 1 + .035 * Math.sin((t - 14.4) * 9) : 1;
+    tr(cta, `translate(540 950) scale(${cp * beat})`);
+    ctaShine.setAttribute('x', lerp(-cw / 2 - 200, cw / 2 + 80, seg(t, 14.3, .55, E.inOut)));
+    const tq = seg(t, 14.55, .45, E.out);
+    tap.setAttribute('cx', 540 + cw / 2 - 90); tap.setAttribute('cy', 950);
+    tap.setAttribute('r', 10 + 70 * tq); op(tap, tq > 0 && tq < 1 ? (1 - tq) * .9 : 0);
+    op(url, seg(t, 14.15, .4)); op(small, .75 * seg(t, 14.3, .4));
+  });
+
+  /* ───── 10. 재생 ───── */
+  const render = t => { for (const f of U) f(t); };
+  const body = document.body;
+  document.querySelectorAll('#ui a').forEach(a => { if (a.dataset.v === V) a.classList.add('on'); });
+  let raf = 0, playing = false, hideTimer = 0;
+  function play() {
+    cancelAnimationFrame(raf); playing = true; body.classList.add('hide');
+    const t0 = performance.now() + 700;
+    const loop = now => {
+      const t = Math.max(0, (now - t0) / 1000);
+      render(Math.min(t, DUR));
+      if (t < DUR) raf = requestAnimationFrame(loop);
+      else { playing = false; body.classList.remove('hide'); }
+    };
+    raf = requestAnimationFrame(loop);
+  }
+  document.getElementById('replay').onclick = play;
+  addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); play(); } });
+  addEventListener('mousemove', () => {
+    body.classList.remove('hide'); clearTimeout(hideTimer);
+    if (playing) hideTimer = setTimeout(() => playing && body.classList.add('hide'), 1500);
+  });
+  window.__render = render;
+  if (FREEZE !== null) render(FREEZE); else { render(0); play(); }
+})();
+</script>
+</body>
+</html>
