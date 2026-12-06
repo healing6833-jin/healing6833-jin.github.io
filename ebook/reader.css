@@ -293,3 +293,14 @@ html[data-font="sans"][data-clang="th"]{--font:"Noto Sans Thai",system-ui,sans-s
 .shelf-langs{display:flex;flex-wrap:wrap;gap:6px;margin-top:26px}
 .shelf-langs button{border:1px solid #4B6C92;background:none;color:#D4CEE3;border-radius:999px;padding:7px 12px;font-size:13px;font-family:system-ui,sans-serif}
 .shelf-langs button.on{background:#fff;color:#1D2147;border-color:#fff}
+
+/* 리포트 원고(JSON)에서 변환한 장 — 사주 명식, 필기 줄 */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:1em 0}
+.pillars .pl{border:1px solid var(--line);background:var(--paper2);text-align:center;padding:8px 4px}
+.pillars .t{font-family:"Noto Sans KR",sans-serif;font-size:.7em;color:var(--sub)}
+.pillars .g{font-family:var(--display);font-size:1.7em;line-height:1.3}
+.pillars .s{font-family:"Noto Sans KR",sans-serif;font-size:.66em;color:var(--sub);margin-top:2px}
+.g.wood{color:#3E6B3A}.g.fire{color:#B23A2A}.g.earth{color:#8A6A2C}.g.metal{color:#7A7A86}.g.water{color:#2F4C7A}
+html[data-theme="dark"] .g.wood{color:#9FCB8E}html[data-theme="dark"] .g.fire{color:#E9907E}html[data-theme="dark"] .g.earth{color:#D9B36A}html[data-theme="dark"] .g.metal{color:#C2C2CF}html[data-theme="dark"] .g.water{color:#9DB7E6}
+.write-line{border-bottom:1px dashed var(--line);height:2.2em}
+.content .box h4{margin:.2em 0 .4em}

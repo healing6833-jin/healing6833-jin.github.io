@@ -42,6 +42,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="../auth-config.js"></script>
 <script src="../auth.js"></script>
+<script src="convert.js"></script>
 <script>
 (async function () {
   const $ = (s, r = document) => r.querySelector(s);
@@ -63,7 +64,7 @@
       <label for="member">받을 회원 <small>(고객이 먼저 홈페이지에 카카오·구글로 가입해야 목록에 나와요)</small></label>
       <input id="find" placeholder="닉네임으로 찾기" autocomplete="off">
       <select id="member" size="5" style="height:auto;margin-top:6px;padding:6px"></select>
-      <label for="file">리포트 파일 <small>(build.py로 만드는 .js 또는 .json)</small></label>
+      <label for="file">리포트 파일 <small>(리포트 원고 content_*.json 또는 전자책 .js)</small></label>
       <input type="file" id="file" accept=".js,.json,application/json,text/javascript">
       <p class="hint" id="preview"></p>
       <label for="title">서재에 보일 제목</label>
@@ -95,7 +96,10 @@
   let book = null;
   async function readBook(file) {
     const text = await file.text();
-    if (/\.json$/i.test(file.name)) return JSON.parse(text);
+    if (/\.json$/i.test(file.name)) {
+      const o = JSON.parse(text);
+      return window.FateConvert && FateConvert.isContent(o) ? FateConvert.fromContent(o) : o;   // 리포트 원고(content_*.json)도 바로 읽기
+    }
     const w = {}; new Function("window", text)(w);         // 상담사 본인이 만든 리포트 파일
     return w.FATEMAP_BOOK;
   }

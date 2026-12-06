@@ -1,7 +1,7 @@
 /* 운세 다이어리 오프라인 캐시
    - 앱 화면(HTML·CSS·JS)·글꼴·로그인 라이브러리만 보관합니다.
    - 리포트 내용과 로그인 정보(Supabase API)는 여기에 저장하지 않습니다(앱이 회원별로 따로 보관). */
-const CACHE = "fatemap-diary-v6";
+const CACHE = "fatemap-diary-v7";
 const SHELL = ["./", "./index.html", "./reader.css", "./i18n.js", "./reader.js", "./app.js", "./manifest.webmanifest", "../auth-config.js", "../auth.js", "../img/logo-sm.png", "./img/seal.png", "./img/logo.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"];
 const CDN = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
