@@ -1,5 +1,5 @@
-/* 훼이맵 전자책 리더 — 형광펜 · 메모 · 책갈피 · 목차 · 글자 크기 · 테마
-   모든 기록은 이 기기의 브라우저(localStorage)에만 저장됩니다. */
+/* 훼이맵 전자책 리더 — 형광펜 · 메모 · 책갈피 · 목차 · 글자 크기 · 테마 · 듣기 · 큰 글씨
+   기록은 이 기기(localStorage)에 저장되고, 회원 모드에서는 app.js가 서버와 동기화합니다. */
 (function () {
   "use strict";
 
@@ -17,11 +17,48 @@
 
   /* ---------- 저장 ---------- */
   function load() {
-    const def = { pos: { ch: -1, y: 0 }, bookmarks: [], highlights: [], settings: { fs: 19, theme: "hanji", font: "serif" } };
+    const def = { pos: { ch: -1, y: 0 }, bookmarks: [], highlights: [], del: {}, settings: { fs: 19, theme: "hanji", font: "serif", big: false, rate: 1 } };
     try { const s = JSON.parse(localStorage.getItem(KEY)); return s ? Object.assign(def, s, { settings: Object.assign(def.settings, s.settings || {}) }) : def; }
     catch (e) { return def; }
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast("저장 공간이 부족합니다"); } }
+  function save() {
+    stamp();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast("저장 공간이 부족합니다"); }
+    if (opt.onSave) opt.onSave();
+  }
+
+  /* ---------- 기기 간 동기화용 표시 ----------
+     형광펜·책갈피마다 마지막으로 바뀐 시각(u)을, 지운 것은 지운 시각(del)을 남겨
+     여러 기기의 기록을 합칠 때 최신 것이 이기도록 합니다. */
+  let snap = new Map(), snapPos = "";
+  const body = (x) => { const { u, ...r } = x; return JSON.stringify(r); };
+  function takeSnap() { snap = new Map([...state.highlights, ...state.bookmarks].map((x) => [x.id, body(x)])); snapPos = JSON.stringify({ ch: state.pos.ch, y: state.pos.y }); }
+  function stamp() {
+    const now = Date.now(), seen = new Set();
+    [...state.highlights, ...state.bookmarks].forEach((x) => { seen.add(x.id); if (snap.get(x.id) !== body(x)) x.u = now; });
+    snap.forEach((_, id) => { if (!seen.has(id)) state.del[id] = now; });
+    const p = JSON.stringify({ ch: state.pos.ch, y: state.pos.y }); if (p !== snapPos) state.pos.t = now;
+    const old = now - 400 * 864e5; Object.keys(state.del).forEach((k) => { if (state.del[k] < old) delete state.del[k]; });
+    takeSnap();
+  }
+  function syncData() { return { v: 1, highlights: state.highlights, bookmarks: state.bookmarks, del: state.del, pos: state.pos }; }
+  function merge(r) {
+    if (!r || !Array.isArray(r.highlights)) return false;
+    const before = JSON.stringify(syncData());
+    const del = Object.assign({}, r.del || {});
+    Object.keys(state.del).forEach((k) => { del[k] = Math.max(del[k] || 0, state.del[k]); });
+    const pick = (a, b) => { const m = new Map(); [...a, ...b].forEach((x) => { if (!x || !x.id || del[x.id]) return; const o = m.get(x.id); if (!o || (x.u || x.created || 0) > (o.u || o.created || 0)) m.set(x.id, x); }); return [...m.values()]; };
+    state.highlights = pick(state.highlights, r.highlights);
+    const bm = new Map(); pick(state.bookmarks, r.bookmarks || []).forEach((b) => { const o = bm.get(b.ch); if (!o || (b.u || 0) > (o.u || 0)) bm.set(b.ch, b); });
+    state.bookmarks = [...bm.values()];
+    state.del = del;
+    if (r.pos && (r.pos.t || 0) > (state.pos.t || 0)) state.pos = r.pos;
+    takeSnap();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    const changed = JSON.stringify(syncData()) !== before;
+    if (changed) { if (cur >= 0) { repaint(); updateBookmarkBtn(); } else render(-1); }
+    return changed;
+  }
 
   /* ---------- 공통 UI ---------- */
   let toastTimer;
@@ -34,6 +71,9 @@
     document.documentElement.style.setProperty("--fs", s.fs + "px");
     document.documentElement.dataset.theme = s.theme;
     document.documentElement.dataset.font = s.font;
+    document.documentElement.classList.toggle("big", !!s.big);
+    $$("#set-big button").forEach((b) => b.classList.toggle("on", (b.dataset.v === "on") === !!s.big));
+    $$("#set-rate button").forEach((b) => b.classList.toggle("on", +b.dataset.v === +s.rate));
     $$("#set-theme button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.theme));
     $$("#set-font button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.font));
     $("#fs-val").textContent = s.fs;
@@ -72,13 +112,14 @@
       <div class="spacer"></div>
       <button class="start-btn" data-resume="1"><span>${resumed ? "이어 읽기" : "읽기 시작"}</span><small>${resumed ? esc((book.chapters[state.pos.ch] || {}).label || "") + " · " + pct + "%" : book.chapters.length + "개의 장"}</small></button>
       <div class="cover-prog"><i style="width:${pct}%"></i></div>
-      <div class="cover-btns"><button data-open="toc">목차 보기</button><button data-open="set">글씨 크게 <b style="font-size:21px">가</b></button></div>
+      <div class="cover-btns"><button data-open="toc">목차 보기</button><button data-open="listen">소리로 듣기 ▶</button><button data-open="big" class="wide">${state.settings.big ? "큰 글씨 끄기" : "큰 글씨로 보기"} <b style="font-size:21px">가</b></button></div>
       <p class="foot">글자를 길게 눌러 형광펜·메모를 남겨 보세요<br>${esc(book.counselor || "훼이맵 FateMap")}</p>
     </section>`;
   }
 
   function render(ch, opts = {}) {
     hideToolbar();
+    if (!opts.keepSpeech) stopSpeech();
     cur = Math.max(-1, Math.min(ch, book.chapters.length - 1));
     const page = $("#page");
     if (cur === -1) {
@@ -165,6 +206,7 @@
     $$(".swatch", tb).forEach((s) => s.classList.toggle("active", !!h && s.dataset.c === h.color));
     $("#tb-del").hidden = mode !== "edit";
     $("#tb-copy").hidden = mode !== "new";
+    $("#tb-listen").hidden = mode !== "new" || !canSpeak();
     tb.classList.add("show");
     const w = tb.offsetWidth, hgt = tb.offsetHeight;
     const touch = matchMedia("(pointer:coarse)").matches;
@@ -199,6 +241,10 @@
       hideToolbar(); if (h) openNote(h.id);
     } else if (btn.id === "tb-del") {
       state.highlights = state.highlights.filter((x) => x.id !== editingId); save(); repaint(); hideToolbar(); toast("형광펜을 지웠어요");
+    } else if (btn.id === "tb-listen") {
+      const node = getSelection().rangeCount ? getSelection().getRangeAt(0).startContainer : null;
+      const el = node && (node.nodeType === 1 ? node : node.parentElement).closest(BLOCK_SEL);
+      getSelection().removeAllRanges(); hideToolbar(); startSpeech(el ? sIndexOf(el) : curSIndex());
     } else if (btn.id === "tb-copy") {
       const t = pendingRange && pendingRange.text; if (t) copyText(t); getSelection().removeAllRanges(); hideToolbar();
     }
@@ -334,9 +380,97 @@
     saveTimer = setTimeout(() => { const max = document.documentElement.scrollHeight - innerHeight; state.pos = { ch: cur, y: max > 0 ? y / max : 0 }; save(); }, 300);
   }
 
+  /* ---------- 소리로 듣기 (기기에 들어 있는 한국어 음성 사용 → 인터넷 없어도 됨) ---------- */
+  const synth = window.speechSynthesis;
+  const sp = { on: false, block: 0, parts: [], part: 0, token: 0 };
+  function curSIndex() { const el = blocks()[currentBlockIndex()]; return el ? sIndexOf(el) : 0; }
+  function canSpeak() { return !!(synth && window.SpeechSynthesisUtterance); }
+  function koVoice() {
+    const vs = synth.getVoices().filter((v) => /^ko/i.test(v.lang));
+    return vs.find((v) => v.localService && /yuna|sora|google|female|여/i.test(v.name)) || vs.find((v) => v.localService) || vs[0] || null;
+  }
+  function sBlocks() { const all = blocks(); return all.filter((el) => !all.some((o) => o !== el && o.contains(el))); }   // 겹친 블록은 바깥 것만
+  function sIndexOf(el) { const l = sBlocks(); const i = l.findIndex((b) => b === el || b.contains(el)); return i < 0 ? 0 : i; }
+  function splitText(t) {
+    const out = [];
+    t.split(/\n+/).map((x) => x.replace(/[✓✔✎★☆●○◆◇■□▶►▷→←↑↓※•♥♡🔖]/gu, " ").replace(/\s+/g, " ").trim()).filter(Boolean).join("\n").split(/\n|(?<=[.!?。…”"’)])\s+/).forEach((s) => { while (s.length > 160) { let k = s.lastIndexOf(" ", 160); if (k < 60) k = 160; out.push(s.slice(0, k)); s = s.slice(k).trim(); } if (s) out.push(s); });
+    return out;
+  }
+  function markSpeaking() {
+    $$(".speaking").forEach((e) => e.classList.remove("speaking"));
+    const el = sBlocks()[sp.block]; if (!el) return;
+    el.classList.add("speaking");
+    const r = el.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > innerHeight - 150) window.scrollTo({ top: r.top + scrollY - 110, behavior: "smooth" });
+  }
+  function speakNext() {
+    const my = sp.token;
+    if (!sp.on) return;
+    const list = sBlocks();
+    while (sp.part >= sp.parts.length) {
+      if (sp.parts.length) sp.block++;
+      if (sp.block >= list.length) {                                 // 장 끝 → 다음 장으로 이어서
+        if (cur < book.chapters.length - 1) { render(cur + 1, { keepSpeech: true }); sp.block = 0; sp.parts = []; sp.part = 0; const t = sp.token; return setTimeout(() => { if (t === sp.token) speakNext(); }, 400); }
+        stopSpeech(); toast("끝까지 읽었어요"); return;
+      }
+      const el = list[sp.block];
+      sp.parts = el ? splitText(el.innerText || el.textContent) : []; sp.part = 0;
+      if (sp.parts.length) markSpeaking();
+      else { sp.parts = [""]; sp.part = 1; }
+    }
+    const u = new SpeechSynthesisUtterance(sp.parts[sp.part]);
+    const v = koVoice(); if (v) u.voice = v;
+    u.lang = "ko-KR"; u.rate = state.settings.rate || 1;
+    u.onend = () => { if (my !== sp.token) return; sp.part++; speakNext(); };
+    u.onerror = (e) => { if (my !== sp.token || e.error === "interrupted" || e.error === "canceled") return; stopSpeech(); toast("읽기를 멈췄어요"); };
+    synth.speak(u);
+  }
+  function startSpeech(i) {
+    if (!canSpeak()) { toast("이 기기에서는 소리로 듣기를 쓸 수 없어요"); return; }
+    if (cur < 0) { const p = state.pos; render(p.ch >= 0 ? p.ch : 0, p.ch >= 0 ? { y: p.y, keepSpeech: true } : { keepSpeech: true }); return setTimeout(() => startSpeech(curSIndex()), 350); }
+    synth.cancel(); sp.token++;
+    if (synth.getVoices().length && !koVoice()) toast("한국어 음성이 없어 기본 음성으로 읽어요");
+    Object.assign(sp, { on: true, block: Math.max(0, i), parts: [], part: 0 });
+    document.body.classList.add("listening"); $("#player").classList.add("show"); updatePlayer();
+    speakNext();
+  }
+  function pauseSpeech() { sp.on = false; sp.token++; synth && synth.cancel(); sp.parts = []; sp.part = 0; updatePlayer(); }
+  function stopSpeech() {
+    if (!sp.on && !document.body.classList.contains("listening")) return;
+    pauseSpeech(); document.body.classList.remove("listening");
+    const pl = $("#player"); if (pl) pl.classList.remove("show");
+    $$(".speaking").forEach((e) => e.classList.remove("speaking"));
+  }
+  function skip(d) { const was = sp.on; pauseSpeech(); sp.block = Math.max(0, Math.min(sBlocks().length - 1, sp.block + d)); markSpeaking(); if (was) { sp.on = true; sp.token++; speakNext(); } }
+  function updatePlayer() {
+    const pl = $("#player"); if (!pl) return;
+    $("#pl-play").innerHTML = sp.on ? "❚❚<small>멈춤</small>" : "▶<small>계속</small>";
+    $("#pl-rate").innerHTML = `${state.settings.rate || 1}배<small>속도</small>`;
+  }
+  const RATES = [0.8, 1, 1.2, 1.5];
+  function onPlayer(e) {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "pl-play") { if (sp.on) pauseSpeech(); else { sp.on = true; sp.token++; sp.parts = []; sp.part = 0; markSpeaking(); speakNext(); updatePlayer(); } }
+    else if (b.id === "pl-prev") skip(-1);
+    else if (b.id === "pl-next") skip(1);
+    else if (b.id === "pl-rate") { const r = state.settings.rate || 1; state.settings.rate = RATES[(RATES.indexOf(r) + 1) % RATES.length]; save(); applySettings(); updatePlayer(); if (sp.on) { pauseSpeech(); sp.on = true; sp.token++; speakNext(); updatePlayer(); } }
+    else if (b.id === "pl-close") stopSpeech();
+  }
+
+  /* ---------- 큰 글씨 모드 ---------- */
+  function setBig(on) {
+    const s = state.settings;
+    if (on && !s.big) { s.fsNormal = s.fs; s.fs = Math.max(s.fs, 25); }
+    if (!on && s.big) s.fs = s.fsNormal || 19;
+    s.big = on; applySettings(); save();
+    if (cur < 0) render(-1);
+    toast(on ? "큰 글씨 모드를 켰어요" : "보통 글씨로 돌아왔어요");
+  }
+
   /* ---------- 초기화 ---------- */
   function init(b, options) {
     book = b; opt = options || {}; KEY = opt.storageKey || "fatemap-ebook:" + book.id; state = load();
+    takeSnap();
     if (state.settings.theme === "sepia") state.settings.theme = "hanji";
     document.title = `${book.title}${book.owner ? " · " + book.owner + " 님" : ""} | 훼이맵 전자책`;
     applySettings();
@@ -352,7 +486,7 @@
       const m = t.closest && t.closest("mark.hl");
       if (m && getSelection().isCollapsed) { editingId = m.dataset.id; const h = findH(editingId); showToolbar(m.getBoundingClientRect(), "edit", h); e.stopPropagation(); return; }
       const op = t.closest && t.closest("#page [data-open]");
-      if (op) { if (op.dataset.open === "set") openLayer($("#settings")); else { tab = "toc"; renderDrawer(); openLayer($("#drawer")); } return; }
+      if (op) { const w = op.dataset.open; if (w === "set") openLayer($("#settings")); else if (w === "big") setBig(!state.settings.big); else if (w === "listen") startSpeech(0); else { tab = "toc"; renderDrawer(); openLayer($("#drawer")); } return; }
       if (t.closest && t.closest("#page [data-resume]")) { const p = state.pos; render(p.ch >= 0 ? p.ch : 0, p.ch >= 0 ? { y: p.y } : {}); return; }
       const go = t.closest && t.closest("#page [data-go]"); if (go) { render(+go.dataset.go); return; }
       if (!t.closest("#hl-toolbar") && getSelection().isCollapsed) {
@@ -376,7 +510,14 @@
     $("#note-cancel").onclick = closeLayers;
 
     $("#fs-minus").onclick = () => { state.settings.fs = Math.max(13, state.settings.fs - 1); applySettings(); save(); };
-    $("#fs-plus").onclick = () => { state.settings.fs = Math.min(28, state.settings.fs + 1); applySettings(); save(); };
+    $("#fs-plus").onclick = () => { state.settings.fs = Math.min(34, state.settings.fs + 1); applySettings(); save(); };
+    $("#set-big").onclick = (e) => { const v = e.target.dataset.v; if (v) setBig(v === "on"); };
+    $("#set-rate").onclick = (e) => { const v = e.target.dataset.v; if (v) { state.settings.rate = +v; applySettings(); save(); updatePlayer(); } };
+    $("#bb-listen").onclick = () => { if (document.body.classList.contains("listening")) stopSpeech(); else startSpeech(curSIndex()); };
+    $("#player").addEventListener("click", onPlayer);
+    if (!canSpeak()) { $("#bb-listen").hidden = true; document.querySelector(".bottombar").classList.add("no-listen"); }
+    else if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = () => {};
+    addEventListener("pagehide", () => synth && synth.cancel());
     $("#set-theme").onclick = (e) => { const v = e.target.dataset.v; if (v) { state.settings.theme = v; applySettings(); save(); } };
     $("#set-font").onclick = (e) => { const v = e.target.dataset.v; if (v) { state.settings.font = v; applySettings(); save(); } };
 
@@ -385,7 +526,7 @@
       if (e.target.matches("textarea, input")) return;
       if (e.key === "ArrowRight" && cur < book.chapters.length - 1) render(cur + 1);
       else if (e.key === "ArrowLeft" && cur > -1) render(cur - 1);
-      else if (e.key === "Escape") { closeLayers(); hideToolbar(); }
+      else if (e.key === "Escape") { closeLayers(); hideToolbar(); stopSpeech(); }
     });
     addEventListener("resize", hideToolbar);
 
@@ -393,5 +534,5 @@
     render(-1);
   }
 
-  window.FateReader = { init };
+  window.FateReader = { init, syncData, merge, toast: (m) => toast(m) };
 })();

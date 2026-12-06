@@ -60,16 +60,50 @@
     return data;
   }
 
-  function openBook(uid, rid, cached, online) {
+  function openBook(uid, rid, cached, online, sb) {
     if (!cached || !cached.book || !Array.isArray(cached.book.chapters)) return false;
     const b = cached.book;
     b.id = b.id || rid;
+    const sync = sb ? noteSync(sb, uid, rid) : null;
     FateReader.init(b, {
       storageKey: `fatemap-ebook:${uid}:${rid}`,
       back: { href: "./", label: "내 서재" },
       offlineLabel: online ? "이 기기에 저장됨" : "오프라인으로 보는 중",
+      onSave: sync ? sync.queue : null,
     });
+    if (sync) sync.pull();
     return true;
+  }
+
+  /* 형광펜·메모·책갈피·읽던 곳을 서버에 보관 → 다른 기기에서도 이어 보기
+     인터넷이 없을 때는 기기에만 저장했다가, 연결되면 합쳐서 올립니다. */
+  function noteSync(sb, uid, rid) {
+    let timer = null, busy = false, again = false, ready = false;
+    async function push() {
+      if (!ready || !navigator.onLine) return;
+      if (busy) { again = true; return; }
+      busy = true; clearTimeout(timer); timer = null;
+      try {
+        const { error } = await sb.from("ebook_notes").upsert({ user_id: uid, report_id: rid, data: FateReader.syncData() });
+        if (error) console.warn("sync", error.message);
+      } catch (e) { /* 다음 기회에 */ }
+      busy = false;
+      if (again) { again = false; queue(); }
+    }
+    function queue() { if (!ready) return; clearTimeout(timer); timer = setTimeout(push, 2500); }
+    async function pull() {
+      if (!navigator.onLine) { addEventListener("online", pull, { once: true }); return; }
+      try {
+        const { data, error } = await sb.from("ebook_notes").select("data").eq("report_id", rid).eq("user_id", uid).maybeSingle();
+        if (error) throw error;
+        ready = true;
+        if (data && FateReader.merge(data.data)) FateReader.toast("다른 기기의 기록을 합쳤어요");
+        push();
+      } catch (e) { addEventListener("online", pull, { once: true }); }
+    }
+    addEventListener("online", () => { if (ready) push(); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && timer) push(); });
+    return { queue, pull };
   }
 
   async function member(openId) {
@@ -107,7 +141,7 @@
       try { cached = await download(sb, uid, meta); } catch (e) { online = false; }
     }
     if (session && online && !meta) { localStorage.removeItem(bookKey(uid, rid)); return shelf(uid, list, online); }
-    if (!openBook(uid, rid, cached, online)) return online ? shelf(uid, list, online) : offlineMsg();
+    if (!openBook(uid, rid, cached, online, session ? sb : null)) return online ? shelf(uid, list, online) : offlineMsg();
   }
 
   async function download(sb, uid, meta) {
