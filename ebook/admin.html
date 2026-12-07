@@ -64,8 +64,8 @@
       <label for="member">받을 회원 <small>(고객이 먼저 홈페이지에 카카오·구글로 가입해야 목록에 나와요)</small></label>
       <input id="find" placeholder="닉네임으로 찾기" autocomplete="off">
       <select id="member" size="5" style="height:auto;margin-top:6px;padding:6px"></select>
-      <label for="file">리포트 파일 <small>(리포트 원고 content_*.json 또는 전자책 .js)</small></label>
-      <input type="file" id="file" accept=".js,.json,application/json,text/javascript">
+      <label for="file">리포트 파일 <small>(리포트 원고 content_*.json 또는 전자책 .js · 휴대폰에서도 고를 수 있어요)</small></label>
+      <input type="file" id="file">
       <p class="hint" id="preview"></p>
       <label for="title">서재에 보일 제목</label>
       <input id="title" placeholder="예: 2027 정미년 운명 지도">
@@ -95,11 +95,12 @@
 
   let book = null;
   async function readBook(file) {
-    const text = await file.text();
-    if (/\.json$/i.test(file.name)) {
+    const text = (await file.text()).replace(/^﻿/, "");
+    if (/\.json$/i.test(file.name) || /^\s*[\[{]/.test(text)) {   // 휴대폰에서 파일 이름이 바뀌어도 내용으로 구분
       const o = JSON.parse(text);
       return window.FateConvert && FateConvert.isContent(o) ? FateConvert.fromContent(o) : o;   // 리포트 원고(content_*.json)도 바로 읽기
     }
+    if (!/FATEMAP_BOOK/.test(text)) throw new Error("훼이맵 리포트 파일이 아니에요 (전자책 .js 또는 content_*.json을 골라 주세요)");
     const w = {}; new Function("window", text)(w);         // 상담사 본인이 만든 리포트 파일
     return w.FATEMAP_BOOK;
   }
