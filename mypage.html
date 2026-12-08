@@ -79,6 +79,11 @@
         <label>닉네임 <input id="nick" maxlength="40" required></label>
         <div class="my-row"><button class="btn btn-dark btn-sm" type="submit">닉네임 저장</button><span id="nick-msg" class="fine" role="status"></span></div>
       </form>
+      <form class="my-form" id="phone-form" style="margin-top:18px">
+        <label>휴대폰 번호 <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"></label>
+        <p class="fine" style="margin:6px 0 0">리포트 도착 알림을 받는 번호예요. 상담·리포트 신청서에 적은 번호와 같으면 신청 내역이 이 계정에 자동으로 연결돼요.</p>
+        <div class="my-row"><button class="btn btn-dark btn-sm" type="submit">번호 저장</button><span id="phone-msg" class="fine" role="status"></span></div>
+      </form>
 
       <h3 style="margin:28px 0 8px;font-size:16px">연결된 로그인 방법</h3>
       <p class="fine" style="margin:0 0 12px">다른 계정을 연결하면 카카오·Google 어느 쪽으로 로그인해도 같은 기록을 볼 수 있어요. 이메일이 같아도 자동으로 합쳐지지 않으며, 이 화면에서 본인이 직접 연결할 때만 연결돼요.</p>
@@ -236,7 +241,7 @@
     const { data } = await sb.from('consultation_bookings').select('*').order('requested_at', { ascending:false });
     $('#bookings-body').innerHTML = data && data.length
       ? `<div class="my-list">${data.map(b => `<div class="my-item"><div class="body"><b>${esc(b.booking_type || '상담 신청')}</b> <span class="badge" style="background:#1D2147">${esc(b.booking_status)}</span><br><span class="meta">${dayTime(b.requested_at)} 신청</span></div></div>`).join('')}</div>`
-      : `<div class="my-empty">회원 계정으로 연결된 상담 신청 내역이 없어요.<br><small>홈페이지 문의 폼으로 신청한 내역을 회원 계정에 자동 연결하는 기능은 준비 중이에요.</small><br><a href="/#contact">상담 예약 문의하기 →</a></div>`;
+      : `<div class="my-empty">회원 계정으로 연결된 상담 신청 내역이 없어요.<br><small>신청서에 적은 번호를 아래 ‘회원정보 관리’에 넣으면 신청 내역이 자동으로 연결돼요.</small><br><a href="/#contact">상담 예약 문의하기 →</a></div>`;
   })();
 
   /* 8. 회원정보 관리 */
@@ -246,6 +251,15 @@
     const { data, error } = await sb.from('profiles').update({ nickname: v }).eq('id', user.id).select().single();
     $('#nick-msg').textContent = error ? '저장하지 못했어요.' : '저장했어요.';
     if (data) renderProfile(data);
+  });
+  $('#phone').value = profile.phone || '';
+  if (!profile.phone) $('#phone-msg').textContent = '아직 번호가 없어요. 넣어 두시면 리포트 소식을 알림톡으로 받으실 수 있어요.';
+  $('#phone-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    let d = $('#phone').value.replace(/\D/g, ''); if (d.startsWith('82')) d = '0' + d.slice(2);
+    if (!/^01\d{8,9}$/.test(d)){ $('#phone-msg').textContent = '휴대폰 번호(010으로 시작)를 확인해 주세요.'; return; }
+    const { error } = await sb.from('profiles').update({ phone: d }).eq('id', user.id);
+    $('#phone-msg').textContent = error ? '저장하지 못했어요.' : '저장했어요. 신청 내역이 있으면 잠시 뒤 상담 내역에 나타나요.';
   });
 
   function renderIds(){

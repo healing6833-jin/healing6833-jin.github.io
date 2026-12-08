@@ -56,6 +56,12 @@
         <label class="consent-row"><input type="checkbox" class="c-req" id="c-terms"> [필수] 이용약관 동의 <a href="/terms.html" target="_blank" rel="noopener">보기</a></label>
         <label class="consent-row"><input type="checkbox" class="c-req" id="c-privacy"> [필수] 개인정보 수집·이용 동의 <a href="/privacy.html" target="_blank" rel="noopener">보기</a></label>
       </div>
+      <div class="consent-box" style="margin-top:12px">
+        <label for="c-phone" style="display:block;font-weight:700;margin-bottom:6px">[필수] 휴대폰 번호</label>
+        <input id="c-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"
+          style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cfc7b8;border-radius:10px;font-size:16px">
+        <p style="margin:8px 0 0;font-size:13px;line-height:1.5;opacity:.8">리포트가 완성되면 카카오 알림톡(안 되면 문자)으로 알려 드려요. 상담·리포트를 신청하셨다면 <b>신청서에 적은 번호</b>를 넣어 주세요. 광고는 보내지 않아요.</p>
+      </div>
       <div class="login-msg err" id="consent-msg" role="alert" hidden style="margin-top:14px"></div>
       <div class="consent-acts">
         <button class="btn btn-gold" type="button" id="c-ok" disabled>동의하고 시작하기</button>
@@ -129,7 +135,11 @@
   show('#step-consent');
   $('#c-name').textContent = (profile && profile.nickname) || '회원';
   const reqs = [...document.querySelectorAll('.c-req')];
-  const sync = () => { $('#c-ok').disabled = !reqs.every(c => c.checked); $('#c-all').checked = reqs.every(c => c.checked); };
+  const phoneDigits = () => { let d = $('#c-phone').value.replace(/\D/g, ''); if (d.startsWith('82')) d = '0' + d.slice(2); return d; };
+  const phoneOk = () => /^01\d{8,9}$/.test(phoneDigits());
+  const sync = () => { $('#c-ok').disabled = !(reqs.every(c => c.checked) && phoneOk()); $('#c-all').checked = reqs.every(c => c.checked); };
+  if (profile && profile.phone) $('#c-phone').value = profile.phone;
+  $('#c-phone').addEventListener('input', sync);
   reqs.forEach(c => c.addEventListener('change', sync));
   $('#c-all').addEventListener('change', e => { reqs.forEach(c => c.checked = e.target.checked); sync(); });
 
@@ -137,7 +147,7 @@
     $('#c-ok').disabled = true;
     const now = new Date().toISOString();
     const { error } = await FM.sb.from('profiles')
-      .update({ agreed_terms_at: now, agreed_privacy_at: now }).eq('id', session.user.id);
+      .update({ agreed_terms_at: now, agreed_privacy_at: now, phone: phoneDigits() }).eq('id', session.user.id);
     if (error){ const m = $('#consent-msg'); m.textContent = '저장하지 못했어요. 다시 시도해 주세요.'; m.hidden = false; sync(); return; }
     location.replace(next);
   });
