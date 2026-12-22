@@ -1151,7 +1151,7 @@ document.addEventListener('click', e => {
 /* ---------- 대표 저서 (유페이퍼 전자책) ----------
    책을 추가 · 수정하려면 BOOKS에 한 줄 넣고 표지를 img/books/번호.webp로 저장 */
 const BOOK_STORE = 'https://healing6833.upaper.kr/content/';
-const BOOK_AUTHOR = '국제실용아로마테라피학회 대표 · 맞춤형화장품조제관리사 · 대구보건대학교 전 임상교수. 『생애주기별 마인드힐링 아로마테라피』(공저)와 『인생 나침반』 시리즈를 썼습니다.';
+const BOOK_AUTHOR = '훼이맵아로마 대표 · 맞춤형화장품조제관리사 · 대구보건대학교 전 임상교수. 『생애주기별 마인드힐링 아로마테라피』(공저)와 『인생 나침반』 시리즈를 썼습니다.';
 const BOOKS = [
   { id:1224733, badge:'NEW', cat:'오행 · 별자리', price:18000, title:'인생 나침반: 시그널 3', sub:'오행 올인원 처방전 — 자아 · 진로 · 사랑 · 재물 · 건강',
     file:'EPUB', pages:'', date:'2026. 10. 4', isbn:'9791144420427',
