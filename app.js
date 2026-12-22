@@ -92,8 +92,8 @@ const FRAG_CARDS = [
   {n:16, img:'card-16.webp', type:'planet', symbol:'♃', name:'목성', oil:'그레이프후룻', kwKr:'풍요·활력', kwEn:'Abundance, Vitality',
     image:'송이째 열리는 커다란 시트러스의 싱그러운 향이 하루에 생기를 채웁니다.', message:'이미 가진 것 세 가지를 세어 보세요.',
     ritual:'디퓨저에 2~3방울. 오늘 감사한 것 세 가지를 적어 보세요.', caution:'광독성 — 피부에 사용 후 햇빛 노출 주의'},
-  {n:17, img:'card-17.webp', type:'planet', symbol:'♄', name:'토성', oil:'베티버', kwKr:'현실·안착', kwEn:'Reality, Grounding',
-    image:'깊은 뿌리의 흙 향이 떠 있던 마음을 땅 위에 내려놓습니다.', message:'발바닥이 땅에 닿는 감각을 느껴 보세요.',
+  {n:17, img:'card-17.webp', type:'planet', symbol:'♄', name:'토성', oil:'미르', kwKr:'현실·안착', kwEn:'Reality, Grounding',
+    image:'천천히 굳어 가는 수지의 향이 떠 있던 마음을 땅 위에 내려놓습니다.', message:'발바닥이 땅에 닿는 감각을 느껴 보세요.',
     ritual:'아로마 스톤에 1방울. 신발을 벗고 서서 1분 동안 발바닥의 무게를 느껴 보세요.', caution:'원액 직접 도포 금지 · 희석 사용'},
   {n:18, img:'card-18.webp', type:'planet', symbol:'♅', name:'천왕성', oil:'레몬그라스', kwKr:'각성·돌파', kwEn:'Awakening, Breakthrough',
     image:'풀에서 레몬 향이 나는 뜻밖의 역설이 고정관념을 깨웁니다.', message:'늘 하던 방식을 하나만 바꿔 보세요.',
@@ -244,7 +244,7 @@ function blendDrops(cs, total){
 function renderRecipe(cs){
   const roll = blendDrops(cs, 4), diff = blendDrops(cs, 6);
   const notes = cs.map(c => NOTE_OF[c.n]);
-  const hint = !notes.includes('base') ? '베이스 노트가 없어 향이 빨리 날아갈 수 있어요. 시더우드나 베티버를 한 방울 더해 보세요.'
+  const hint = !notes.includes('base') ? '베이스 노트가 없어 향이 빨리 날아갈 수 있어요. 시더우드나 미르를 한 방울 더해 보세요.'
     : !notes.includes('top') ? '탑 노트가 없어 첫 향이 묵직할 수 있어요. 레몬이나 버가못으로 산뜻함을 더해 보세요.'
     : '탑 · 미들 · 베이스가 고르게 어우러진 조합이에요.';
   const names = cs.map(mainOil);
