@@ -438,9 +438,16 @@
     catch (e) { const t = document.createElement("textarea"); t.value = u; document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (x) {} t.remove(); }
     toast(ok ? T("extCopied") : u);
   }
+  const PROV = { kakao: () => (L() === "ko" ? "카카오" : "Kakao"), google: () => "Google" };
+  function showExt() {                                     // 지금 로그인한 방법을 알려 줘야 다른 계정으로 들어가 리포트가 안 보이는 일을 막음
+    const ps = (window.FATE_PROVIDERS || []).filter((p) => PROV[p]);
+    $("#ext-login").innerHTML = ps.length ? T("extLogin", { P: ps.map((p) => PROV[p]()).join(" / ") }) : T("extLoginAny");
+    openLayer($("#ext-sheet"));
+  }
   function setupExternal() {
     $("#ext-open").hidden = !canOpenExt;
-    $("#ext-open").onclick = $("#ext-bar-open").onclick = openExternal;
+    $("#ext-open").onclick = openExternal;
+    $("#ext-bar-open").onclick = showExt;
     $("#ext-copy").onclick = copyAddress;
     $("#ext-close").onclick = closeLayers;
     const seen = () => { try { return sessionStorage.getItem("fm-ext-x"); } catch (e) { return null; } };
@@ -491,7 +498,7 @@
     synth.speak(u);
   }
   function startSpeech(i) {
-    if (!canSpeak()) { openLayer($("#ext-sheet")); return; }
+    if (!canSpeak()) { showExt(); return; }
     if (cur < 0) { const p = state.pos; render(p.ch >= 0 ? p.ch : 0, p.ch >= 0 ? { y: p.y, keepSpeech: true } : { keepSpeech: true }); return setTimeout(() => startSpeech(curSIndex()), 350); }
     synth.cancel(); sp.token++;
     if (synth.getVoices().length && !hasVoice()) toast(T("noVoice", { L: window.FateI18n ? FateI18n.name(cLang) : cLang }));

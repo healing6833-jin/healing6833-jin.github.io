@@ -57,9 +57,23 @@
     shell(`<div style="display:flex;justify-content:space-between;align-items:center;min-height:44px">${TOP}<a href="/mypage.html" style="color:#D4CEE3;font-size:13px;text-decoration:none">${T("mypage")}</a></div>
       <h1>${T("library")}</h1>
       <p class="lead">${T(online ? "shelfOnline" : "shelfOffline")}</p>
-      ${books || `<div class="msg">${T("shelfEmpty")}</div>`}
+      ${books || whoami(online) + `<div class="msg">${T("shelfEmpty")}</div>`}
       <a class="btn ghost" href="?b=sample" style="margin-top:18px">${T("sampleBtn")}</a>${langPick()}`);
   }
+
+  /* 리포트가 없을 때: 다른 방법(카카오/Google)으로 가입한 계정이 따로 있는지 알려 줌 */
+  function whoami(online) {
+    const ko = window.FateI18n && FateI18n.lang === "ko", name = { kakao: ko ? "카카오" : "Kakao", google: "Google" };
+    const ps = (window.FATE_PROVIDERS || []).filter((p) => name[p]);
+    if (!online || ps.length !== 1) return "";
+    return `<div class="msg who">${T("shelfWho", { P: name[ps[0]], Q: name[ps[0] === "kakao" ? "google" : "kakao"] })}</div><button class="btn" data-switch>${T("switchBtn")}</button>`;
+  }
+  page.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-switch]"); if (!b) return;
+    b.disabled = true;
+    try { await FM.signOut(); } catch (x) {}
+    location.href = "/login.html?next=" + encodeURIComponent("/ebook/" + location.search);
+  });
 
   async function fetchIndex(sb) {
     const { data, error } = await sb.from("premium_reports").select("id,title,report_year,version,updated_at,expires_at").order("created_at", { ascending: false });
@@ -118,6 +132,7 @@
     let sb = null, session = null, online = navigator.onLine;
     try { if (window.FM && FM.ok) { sb = FM.sb; await FM.ready; session = await FM.getSession(); } } catch (e) { online = false; }
     if (!sb) online = false;
+    window.FATE_PROVIDERS = session ? [].concat((session.user.app_metadata || {}).providers || (session.user.app_metadata || {}).provider || []) : [];
 
     let uid = session ? session.user.id : null;
     if (uid) put(LAST, uid);
