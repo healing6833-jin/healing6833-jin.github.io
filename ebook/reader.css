@@ -314,6 +314,7 @@ body.on-cover .ext-bar{bottom:calc(14px + env(safe-area-inset-bottom))}
 .ext-bar #ext-bar-x{background:none;color:var(--sub);padding:0 8px}
 .ext-text{word-break:keep-all;margin:8px 0 16px;font-family:"Noto Sans KR",sans-serif;font-size:17px;line-height:1.7}
 .ext-login{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--gold-soft)}
+.ext-login[hidden]{display:none}
 .ext-login b{color:var(--seal)}
 .shelf .msg.who b{color:#F0D79A}
 .shelf .msg.who+.btn{margin:12px 0 18px}

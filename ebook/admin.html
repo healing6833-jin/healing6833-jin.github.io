@@ -58,11 +58,11 @@
 
   app.innerHTML = `
     <h1>운세 다이어리 발급</h1>
-    <p class="sub">고객 계정에 전자책 리포트를 넣어 줍니다. 고객은 로그인하면 본인 리포트만 볼 수 있어요.</p>
+    <p class="sub">발급하면 개인 링크가 만들어져요. 고객은 가입이나 로그인 없이 링크만 누르면 볼 수 있어요.</p>
     <section>
       <h2>새 리포트 발급</h2>
-      <label for="member">받을 회원 <small>(고객이 먼저 홈페이지에 카카오·구글로 가입해야 목록에 나와요)</small></label>
-      <input id="find" placeholder="닉네임으로 찾기" autocomplete="off">
+      <label for="member">받을 분 <small>(신청서를 낸 분은 로그인하지 않아도 목록에 나와요)</small></label>
+      <input id="find" placeholder="이름으로 찾기" autocomplete="off">
       <select id="member" size="5" style="height:auto;margin-top:6px;padding:6px"></select>
       <label for="file">리포트 파일 <small>(리포트 원고 content_*.json 또는 전자책 .js · 휴대폰에서도 고를 수 있어요)</small></label>
       <input type="file" id="file">
@@ -78,19 +78,26 @@
     </section>
     <section>
       <h2>발급한 리포트</h2>
-      <div class="wrap"><table><thead><tr><th>회원</th><th>제목</th><th>발급·판</th><th>기한</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+      <div class="wrap"><table><thead><tr><th>받는 분</th><th>제목</th><th>발급·판</th><th>기한</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
       <p class="hint">‘새 판으로 교체’를 하면 고객이 다음에 인터넷에 연결될 때 자동으로 새 내용으로 바뀝니다. 고객의 형광펜·메모는 그대로 남아요(문장이 크게 바뀌면 위치가 어긋날 수 있어요).</p>
     </section>`;
 
   const { data: members, error: mErr } = await sb.rpc("admin_list_members");
   const name = (m) => `${m.nickname || "(닉네임 없음)"}${m.email ? " · " + m.email : ""} · ${m.provider || ""} · ${day(m.created_at)} 가입`;
+  const { data: applicants, error: aErr } = await sb.rpc("admin_list_applicants");
+  const apName = (a) => `${a.name || "(이름 없음)"} · 끝번호 ${a.phone4 || "없음"} · ${a.program || ""} · ${day(a.submitted_at)} 신청`;
+  const apById = Object.fromEntries((applicants || []).map((a) => [String(a.id), a]));
+  let links = {};
   const byId = Object.fromEntries((members || []).map((m) => [m.id, m]));
   function fillMembers(q) {
     const list = (members || []).filter((m) => !q || (m.nickname || "").includes(q) || (m.email || "").includes(q));
-    $("#member").innerHTML = list.map((m) => `<option value="${m.id}">${esc(name(m))}</option>`).join("");
+    const aps = (applicants || []).filter((a) => !q || (a.name || "").includes(q));
+    const group = (t, h) => h ? `<optgroup label="${t}">${h}</optgroup>` : "";
+    $("#member").innerHTML = group("신청하신 분 (로그인 안 함)", aps.map((a) => `<option value="a:${a.id}">${esc(apName(a))}</option>`).join(""))
+      + group("로그인한 회원", list.map((m) => `<option value="u:${m.id}">${esc(name(m))}</option>`).join(""));
   }
   fillMembers("");
-  if (mErr) $("#msg").textContent = "회원 목록을 불러오지 못했어요: " + mErr.message;
+  if (mErr || aErr) $("#msg").textContent = "받을 분 목록을 불러오지 못했어요: " + (mErr || aErr).message;
   $("#find").addEventListener("input", (e) => fillMembers(e.target.value.trim()));
 
   let book = null, expTouched = false, issuing = false;
@@ -124,44 +131,54 @@
   });
 
   async function loadList() {
-    const { data, error } = await sb.from("premium_reports").select("id,user_id,title,version,created_at,updated_at,expires_at").order("created_at", { ascending: false });
+    const { data, error } = await sb.from("premium_reports").select("id,user_id,consult_request_id,title,version,created_at,updated_at,expires_at").order("created_at", { ascending: false });
     if (error) { $("#list").innerHTML = `<tr><td colspan="5">${esc(error.message)}</td></tr>`; return; }
+    const { data: lk } = await sb.rpc("admin_report_links");
+    links = Object.fromEntries((lk || []).map((l) => [l.report_id, l]));
+    const who = (r) => (byId[r.user_id] || {}).nickname || (links[r.id] || {}).owner_name || (r.user_id || "(이름 없음)").slice(0, 8);
     $("#list").innerHTML = data.length ? data.map((r) => `<tr>
-      <td>${esc((byId[r.user_id] || {}).nickname || r.user_id.slice(0, 8))}</td>
+      <td>${esc(who(r))}</td>
       <td>${esc(r.title)}</td>
-      <td>${day(r.created_at)}<br><small>${r.version}판</small></td>
+      <td>${day(r.created_at)}<br><small>${r.version}판${links[r.id] ? (links[r.id].open_count ? ` · 링크로 ${links[r.id].open_count}번 열림` : " · 링크 아직 안 열림") : ""}</small></td>
       <td>${r.expires_at ? day(r.expires_at) : "없음"}</td>
-      <td><div class="act"><button data-replace="${r.id}">새 판으로 교체</button><button class="del" data-del="${r.id}">회수</button></div></td></tr>`).join("")
+      <td><div class="act">${links[r.id] ? `<button data-link="${r.id}">링크 복사</button>` : ""}<button data-replace="${r.id}">새 판으로 교체</button><button class="del" data-del="${r.id}">회수</button></div></td></tr>`).join("")
       : '<tr><td colspan="5">아직 발급한 리포트가 없어요.</td></tr>';
   }
   loadList();
 
   $("#issue").addEventListener("click", async () => {
     const msg = $("#msg"); msg.className = "msg";
-    const uid = $("#member").value, title = $("#title").value.trim();
-    if (!uid) return (msg.className = "msg err", msg.textContent = "받을 회원을 골라 주세요.");
+    const to = $("#member").value, isAp = to.startsWith("a:"), uid = to.slice(2), title = $("#title").value.trim();
+    if (!uid) return (msg.className = "msg err", msg.textContent = "받을 분을 골라 주세요.");
     if (!book) return (msg.className = "msg err", msg.textContent = "리포트 파일을 올려 주세요.");
     if (!title) return (msg.className = "msg err", msg.textContent = "제목을 적어 주세요.");
     if (issuing) return;                                   // 연달아 눌러도 한 번만
     issuing = true; $("#issue").disabled = true;
     const fail = (t) => { msg.className = "msg err"; msg.textContent = t; };
     try {
-      const who = (byId[uid] || {}).nickname || "선택한 회원", expDay = $("#exp").value;
-      const { data: had, error: hErr } = await sb.from("premium_reports").select("id,created_at").eq("user_id", uid).eq("title", title);
+      const who = (isAp ? (apById[uid] || {}).name : (byId[uid] || {}).nickname) || "선택한 분", expDay = $("#exp").value;
+      const { data: had, error: hErr } = await sb.from("premium_reports").select("id,created_at").eq(isAp ? "consult_request_id" : "user_id", isAp ? +uid : uid).eq("title", title);
       if (hErr) return fail("이미 발급했는지 확인하지 못해 멈췄어요. 잠시 뒤 다시 눌러 주세요: " + hErr.message);
       if (had.length) return fail(`${who} 님에게 「${title}」을 이미 발급했어요(${day(had[0].created_at)}). 내용을 바꾸려면 아래 목록의 ‘새 판으로 교체’를 눌러 주세요.`);
-      if (!confirm(`${who} 님에게 「${title}」을 발급할까요?\n\n리포트 주인: ${book.owner || "(이름 없음)"}\n열람 기한: ${expDay || "없음"}\n발급하면 고객에게 도착 알림톡이 바로 나갑니다.`)) return;
+      if (!confirm(`${who} 님에게 「${title}」을 발급할까요?\n\n리포트 주인: ${book.owner || "(이름 없음)"}\n열람 기한: ${expDay || "없음"}\n${isAp ? "고객에게 자동으로 나가는 것은 없어요. 링크가 든 문자가 대표님 텔레그램으로 가니 복사해서 보내 주세요." : "발급하면 고객에게 도착 알림톡이 바로 나갑니다. 링크가 든 문자도 대표님 텔레그램으로 가요."}`)) return;
       const exp = expDay ? new Date(expDay + "T23:59:59+09:00").toISOString() : null;
-      const { error } = await sb.from("premium_reports").insert({ user_id: uid, title, report_year: +$("#year").value || null, book, expires_at: exp });
+      const { error } = await sb.from("premium_reports").insert({ user_id: isAp ? null : uid, consult_request_id: isAp ? +uid : null, title, report_year: +$("#year").value || null, book, expires_at: exp });
       if (error) return fail("발급하지 못했어요: " + error.message);
     } catch (err) { return fail("발급 결과를 확인하지 못했어요. 아래 목록에 있는지 먼저 봐 주세요: " + err.message); }
     finally { issuing = false; $("#issue").disabled = false; }
     book = null; expTouched = false; ["#file", "#title", "#exp"].forEach((q) => { $(q).value = ""; }); $("#preview").textContent = "";   // 다음 고객용으로 비우기
-    msg.className = "msg ok"; msg.textContent = "발급했어요. 고객에게 “홈페이지 로그인 → 마이페이지 → 내 서재” 또는 fatemap.kr/ebook/ 을 안내해 주세요.";
+    msg.className = "msg ok"; msg.textContent = "발급했어요. 아래 목록의 ‘링크 복사’를 누르거나, 텔레그램에 온 문자를 복사해 고객에게 보내 주세요.";
     loadList();
   });
 
   $("#list").addEventListener("click", async (e) => {
+    const lid = e.target.dataset.link;
+    if (lid && links[lid]) {
+      const u = `https://fatemap.kr/ebook/?k=${links[lid].token}`;
+      try { await navigator.clipboard.writeText(u); e.target.textContent = "복사했어요"; setTimeout(() => { e.target.textContent = "링크 복사"; }, 1800); }
+      catch (x) { prompt("아래 주소를 복사해 주세요", u); }
+      return;
+    }
     const del = e.target.dataset.del, rep = e.target.dataset.replace;
     if (del) {
       if (!confirm("이 리포트를 회수할까요? 고객 기기에 저장된 내용도 다음 연결 때 지워집니다.")) return;

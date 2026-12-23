@@ -442,6 +442,7 @@
   function showExt() {                                     // 지금 로그인한 방법을 알려 줘야 다른 계정으로 들어가 리포트가 안 보이는 일을 막음
     const ps = (window.FATE_PROVIDERS || []).filter((p) => PROV[p]);
     $("#ext-login").innerHTML = ps.length ? T("extLogin", { P: ps.map((p) => PROV[p]()).join(" / ") }) : T("extLoginAny");
+    $("#ext-login").hidden = !!window.FATE_LINK;           // 개인 링크는 로그인이 필요 없음
     openLayer($("#ext-sheet"));
   }
   function setupExternal() {

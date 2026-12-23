@@ -1,6 +1,7 @@
 /* 훼이맵 운세 다이어리 — 회원 로그인 · 내 서재 · 오프라인 보관
    - ?b=sample      : 로그인 없이 보는 샘플
    - (주소만)        : 내 서재 (내 리포트 목록)
+   - ?k=<개인 링크>   : 로그인 없이 내 리포트 바로 열기 (링크를 가진 사람만)
    - ?r=<리포트ID>   : 내 리포트 열기 (한 번 받으면 인터넷 없이도 열림)
    리포트 내용은 Supabase 보안 규칙으로 '본인 것만' 내려옵니다. */
 (function () {
@@ -174,7 +175,30 @@
     return v;
   }
 
-  if (params.get("b")) demo(params.get("b"));
+  /* 개인 링크: 가입·로그인 없이 바로 열기. 메모와 읽던 곳은 이 기기에만 저장 */
+  async function viaLink(k) {
+    window.FATE_LINK = true;
+    const key = "fatemap-link:" + k, cached = get(key), cfg = window.FM_AUTH_CONFIG;
+    let v, reached = false;
+    if (/^[A-Za-z0-9_-]{32}$/.test(k) && cfg) {
+      try {
+        const res = await fetch(cfg.url + "/rest/v1/rpc/open_report_link", { method: "POST", headers: { apikey: cfg.key, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: k }) });
+        if (res.ok) { v = await res.json(); reached = true; }
+      } catch (e) { /* 인터넷 없음 → 보관본 */ }
+    } else reached = true;
+    if (reached && !v) {
+      try { localStorage.removeItem(key); } catch (e) {}
+      return shell(`${TOP}<h1>${T("linkBad")}</h1><p class="lead">${T("linkBadLead")}</p><a class="btn" href="tel:010-5270-6833">010-5270-6833</a>${langPick()}`);
+    }
+    if (reached) put(key, { version: v.version, expires_at: v.expires_at, book: v.book });
+    const use = reached ? v : cached;
+    if (!use || !use.book || !Array.isArray(use.book.chapters) || (!reached && use.expires_at && Date.parse(use.expires_at) < Date.now())) return offlineMsg();
+    use.book.id = use.book.id || "link";
+    FateReader.init(use.book, { storageKey: "fatemap-link-notes:" + k, offlineLabel: T(reached ? "savedHere" : "offlineNow") });
+  }
+
+  if (params.get("k")) viaLink(params.get("k")).catch((e) => { console.error(e); offlineMsg(); });
+  else if (params.get("b")) demo(params.get("b"));
   else member().catch((e) => { console.error(e); offlineMsg(); });
 
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
