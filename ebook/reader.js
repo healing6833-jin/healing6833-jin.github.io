@@ -423,6 +423,30 @@
   const sp = { on: false, block: 0, parts: [], part: 0, token: 0 };
   function curSIndex() { const el = blocks()[currentBlockIndex()]; return el ? sIndexOf(el) : 0; }
   function canSpeak() { return !!(synth && window.SpeechSynthesisUtterance); }
+  /* 카카오톡 등 앱 안의 화면에는 소리로 듣기가 없음 → 인터넷 앱으로 다시 열기 */
+  const UA = navigator.userAgent, inKakao = /KAKAOTALK/i.test(UA), inAndroid = /Android/i.test(UA);
+  const inApp = inKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|DaumApps|; wv\)/i.test(UA);
+  const canOpenExt = inKakao || (inApp && inAndroid);
+  function openExternal() {
+    const u = location.href.split("#")[0];
+    if (inKakao) location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(u);
+    else location.href = "intent://" + u.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end";
+  }
+  async function copyAddress() {
+    const u = location.href.split("#")[0]; let ok = false;
+    try { await navigator.clipboard.writeText(u); ok = true; }
+    catch (e) { const t = document.createElement("textarea"); t.value = u; document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (x) {} t.remove(); }
+    toast(ok ? T("extCopied") : u);
+  }
+  function setupExternal() {
+    $("#ext-open").hidden = !canOpenExt;
+    $("#ext-open").onclick = $("#ext-bar-open").onclick = openExternal;
+    $("#ext-copy").onclick = copyAddress;
+    $("#ext-close").onclick = closeLayers;
+    const seen = () => { try { return sessionStorage.getItem("fm-ext-x"); } catch (e) { return null; } };
+    $("#ext-bar").hidden = canSpeak() || !canOpenExt || !!seen();
+    $("#ext-bar-x").onclick = () => { $("#ext-bar").hidden = true; try { sessionStorage.setItem("fm-ext-x", "1"); } catch (e) {} };
+  }
   const ALT_VOICE = { mn: "ru" };                         // 몽골어 음성이 없는 기기가 많아 러시아어(키릴 문자) 음성으로 대신 읽기
   function voicesFor(l) { return synth.getVoices().filter((v) => String(v.lang).toLowerCase().replace("_", "-").startsWith(l)); }
   function hasVoice() { return voicesFor(cLang).length > 0; }
@@ -467,7 +491,7 @@
     synth.speak(u);
   }
   function startSpeech(i) {
-    if (!canSpeak()) { toast(T("noTTS")); return; }
+    if (!canSpeak()) { openLayer($("#ext-sheet")); return; }
     if (cur < 0) { const p = state.pos; render(p.ch >= 0 ? p.ch : 0, p.ch >= 0 ? { y: p.y, keepSpeech: true } : { keepSpeech: true }); return setTimeout(() => startSpeech(curSIndex()), 350); }
     synth.cancel(); sp.token++;
     if (synth.getVoices().length && !hasVoice()) toast(T("noVoice", { L: window.FateI18n ? FateI18n.name(cLang) : cLang }));
@@ -542,6 +566,7 @@
     takeSnap();
     if (state.settings.theme === "sepia") state.settings.theme = "hanji";
     applySettings();
+    setupExternal();
 
     document.addEventListener("selectionchange", onSelectionChange);
     const tb = $("#hl-toolbar");

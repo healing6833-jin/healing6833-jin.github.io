@@ -304,3 +304,14 @@ html[data-font="sans"][data-clang="th"]{--font:"Noto Sans Thai",system-ui,sans-s
 html[data-theme="dark"] .g.wood{color:#9FCB8E}html[data-theme="dark"] .g.fire{color:#E9907E}html[data-theme="dark"] .g.earth{color:#D9B36A}html[data-theme="dark"] .g.metal{color:#C2C2CF}html[data-theme="dark"] .g.water{color:#9DB7E6}
 .write-line{border-bottom:1px dashed var(--line);height:2.2em}
 .content .box h4{margin:.2em 0 .4em}
+
+/* 듣기가 안 되는 화면(카카오톡 등) 안내 */
+.ext-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:28;box-shadow:0 4px 16px rgba(20,20,40,.18);display:flex;align-items:center;gap:8px;max-width:720px;width:calc(100% - 24px);box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--gold-soft);color:var(--ink);font-family:"Noto Sans KR",sans-serif;font-size:15px;line-height:1.45}
+body.on-cover .ext-bar{bottom:calc(14px + env(safe-area-inset-bottom))}
+.ext-bar[hidden],#ext-open[hidden]{display:none}
+.ext-bar span{flex:1;word-break:keep-all}
+.ext-bar button{border:0;border-radius:999px;background:var(--accent);color:var(--paper);padding:10px 14px;min-height:44px;font:inherit;font-weight:700;white-space:nowrap}
+.ext-bar #ext-bar-x{background:none;color:var(--sub);padding:0 8px}
+.ext-text{word-break:keep-all;margin:8px 0 16px;font-family:"Noto Sans KR",sans-serif;font-size:17px;line-height:1.7}
+#ext-sheet .actions{flex-wrap:wrap}
+#ext-open{order:-1;flex-basis:100%!important;font-size:17px!important}

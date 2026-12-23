@@ -71,7 +71,7 @@
       <input id="title" placeholder="예: 2027 정미년 운명 지도">
       <div class="row">
         <div><label for="year">연도</label><input id="year" type="number" min="2000" max="2100" value="${new Date().getFullYear() + 1}"></div>
-        <div><label for="exp">열람 기한 <small>(비우면 기한 없음)</small></label><input id="exp" type="date"></div>
+        <div><label for="exp">열람 기한 <small>(파일을 고르면 리포트 마지막 해 12월 31일로 채워져요)</small></label><input id="exp" type="date"></div>
       </div>
       <button class="primary" id="issue">발급하기</button>
       <p class="msg" id="msg"></p>
@@ -93,7 +93,12 @@
   if (mErr) $("#msg").textContent = "회원 목록을 불러오지 못했어요: " + mErr.message;
   $("#find").addEventListener("input", (e) => fillMembers(e.target.value.trim()));
 
-  let book = null;
+  let book = null, expTouched = false, issuing = false;
+  $("#exp").addEventListener("change", () => { expTouched = true; });
+  function lastYear(b) {                                   // 리포트가 다루는 마지막 해 (예: 2027~2029 → 2029)
+    const ys = [b.title, b.diaryTitle, b.id].join(" ").match(/20\d\d/g) || (/^20\d\d$/.test(b.year) ? [b.year] : []);
+    return ys.length ? Math.max(...ys.map(Number)) : null;
+  }
   async function readBook(file) {
     const text = (await file.text()).replace(/^﻿/, "");
     if (/\.json$/i.test(file.name) || /^\s*[\[{]/.test(text)) {   // 휴대폰에서 파일 이름이 바뀌어도 내용으로 구분
@@ -114,6 +119,7 @@
       $("#preview").textContent = `✓ ${b.owner ? b.owner + " 님 · " : ""}${b.title} · ${b.chapters.length}개 장`;
       if (!$("#title").value) $("#title").value = b.title || "";
       const y = String(b.title || "").match(/20\d\d/); if (y) $("#year").value = y[0];
+      const ly = lastYear(b); if (!expTouched) $("#exp").value = ly ? `${ly}-12-31` : "";
     } catch (err) { $("#preview").textContent = "파일을 읽지 못했어요: " + err.message; }
   });
 
@@ -136,12 +142,21 @@
     if (!uid) return (msg.className = "msg err", msg.textContent = "받을 회원을 골라 주세요.");
     if (!book) return (msg.className = "msg err", msg.textContent = "리포트 파일을 올려 주세요.");
     if (!title) return (msg.className = "msg err", msg.textContent = "제목을 적어 주세요.");
-    if (!confirm(`${(byId[uid] || {}).nickname || "선택한 회원"} 님에게 「${title}」을 발급할까요?`)) return;
-    $("#issue").disabled = true;
-    const exp = $("#exp").value ? new Date($("#exp").value + "T23:59:59+09:00").toISOString() : null;
-    const { error } = await sb.from("premium_reports").insert({ user_id: uid, title, report_year: +$("#year").value || null, book, expires_at: exp });
-    $("#issue").disabled = false;
-    if (error) { msg.className = "msg err"; msg.textContent = "발급하지 못했어요: " + error.message; return; }
+    if (issuing) return;                                   // 연달아 눌러도 한 번만
+    issuing = true; $("#issue").disabled = true;
+    const fail = (t) => { msg.className = "msg err"; msg.textContent = t; };
+    try {
+      const who = (byId[uid] || {}).nickname || "선택한 회원", expDay = $("#exp").value;
+      const { data: had, error: hErr } = await sb.from("premium_reports").select("id,created_at").eq("user_id", uid).eq("title", title);
+      if (hErr) return fail("이미 발급했는지 확인하지 못해 멈췄어요. 잠시 뒤 다시 눌러 주세요: " + hErr.message);
+      if (had.length) return fail(`${who} 님에게 「${title}」을 이미 발급했어요(${day(had[0].created_at)}). 내용을 바꾸려면 아래 목록의 ‘새 판으로 교체’를 눌러 주세요.`);
+      if (!confirm(`${who} 님에게 「${title}」을 발급할까요?\n\n리포트 주인: ${book.owner || "(이름 없음)"}\n열람 기한: ${expDay || "없음"}\n발급하면 고객에게 도착 알림톡이 바로 나갑니다.`)) return;
+      const exp = expDay ? new Date(expDay + "T23:59:59+09:00").toISOString() : null;
+      const { error } = await sb.from("premium_reports").insert({ user_id: uid, title, report_year: +$("#year").value || null, book, expires_at: exp });
+      if (error) return fail("발급하지 못했어요: " + error.message);
+    } catch (err) { return fail("발급 결과를 확인하지 못했어요. 아래 목록에 있는지 먼저 봐 주세요: " + err.message); }
+    finally { issuing = false; $("#issue").disabled = false; }
+    book = null; expTouched = false; ["#file", "#title", "#exp"].forEach((q) => { $(q).value = ""; }); $("#preview").textContent = "";   // 다음 고객용으로 비우기
     msg.className = "msg ok"; msg.textContent = "발급했어요. 고객에게 “홈페이지 로그인 → 마이페이지 → 내 서재” 또는 fatemap.kr/ebook/ 을 안내해 주세요.";
     loadList();
   });

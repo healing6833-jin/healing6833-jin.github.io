@@ -24,6 +24,8 @@
   <button class="icon-btn" id="btn-settings" data-i18n-aria="settings" aria-label="보기 설정"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19 9 5h1l5 14M6 14h7M15 19l3-8h1l3 8M16 16.5h5"/></svg></button>
 </header>
 <div class="progress" id="progress"></div>
+<!-- 카카오톡처럼 소리로 듣기가 안 되는 화면에서만 보임 -->
+<div class="ext-bar" id="ext-bar" hidden><span data-i18n="extBar">소리로 들으려면 인터넷 앱으로 열어 주세요</span><button id="ext-bar-open" data-i18n="extOpen">다른 브라우저로 열기</button><button id="ext-bar-x" data-i18n-aria="extClose" aria-label="닫기">✕</button></div>
 
 <main class="page" id="page"><p style="text-align:center;color:#999;padding:60px 0">…</p></main>
 
@@ -88,6 +90,13 @@
   <div class="quote"></div>
   <textarea data-i18n-ph="notePh" placeholder="마음에 남은 생각, 실천 다짐, 상담 때 물어볼 것을 적어 보세요."></textarea>
   <div class="actions"><button id="note-cancel" data-i18n="cancel">취소</button><button class="primary" id="note-save" data-i18n="save">저장</button></div>
+</section>
+
+<!-- 듣기가 안 되는 화면 안내 -->
+<section class="sheet" id="ext-sheet">
+  <h4 data-i18n="extTitle">이 화면에서는 들을 수 없어요</h4>
+  <p class="ext-text" data-i18n="extText"></p>
+  <div class="actions"><button id="ext-close" data-i18n="extClose">닫기</button><button id="ext-copy" data-i18n="extCopy">주소 복사</button><button class="primary" id="ext-open" data-i18n="extOpen">다른 브라우저로 열기</button></div>
 </section>
 
 <div class="toast" id="toast"></div>
