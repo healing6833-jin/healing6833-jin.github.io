@@ -43,14 +43,14 @@
       </div>
       <div class="login-or">또는</div>
       <a class="login-free" href="/#experience">로그인 없이 무료 체험하기<small>향기카드 · 4원소 자가진단 · 별자리 향 찾기 · 20가지 향 정보</small></a>
-      <p class="login-legal">처음 로그인하면 자동으로 회원가입돼요.<br>
+      <p class="login-legal">로그인하면 바로 이용할 수 있어요.<br>
         <a href="/terms.html">이용약관</a> · <a href="/privacy.html"><b>개인정보 처리방침</b></a></p>
     </section>
 
-    <!-- 2) 처음 가입한 회원: 약관 동의 -->
+    <!-- 2) 처음 로그인한 분: 약관 동의 -->
     <section class="consent" id="step-consent" hidden>
-      <h2>환영합니다, <span id="c-name">회원</span>님</h2>
-      <p>훼이맵 회원 서비스를 이용하려면<br>아래 내용에 동의해 주세요.</p>
+      <h2>환영합니다, <span id="c-name">고객</span>님</h2>
+      <p>훼이맵 서비스를 이용하려면<br>아래 내용에 동의해 주세요.</p>
       <div class="consent-box">
         <label class="consent-row consent-all"><input type="checkbox" id="c-all"> 모두 동의합니다</label>
         <label class="consent-row"><input type="checkbox" class="c-req" id="c-terms"> [필수] 이용약관 동의 <a href="/terms.html" target="_blank" rel="noopener">보기</a></label>
@@ -65,7 +65,7 @@
       <div class="login-msg err" id="consent-msg" role="alert" hidden style="margin-top:14px"></div>
       <div class="consent-acts">
         <button class="btn btn-gold" type="button" id="c-ok" disabled>동의하고 시작하기</button>
-        <button class="linkbtn" type="button" id="c-no">동의하지 않음 (가입 취소)</button>
+        <button class="linkbtn" type="button" id="c-no">동의하지 않음 (취소)</button>
       </div>
     </section>
   </div>
@@ -102,7 +102,7 @@
     show('#step-login');
     if (err) msg(errorText());
     else if (params.get('reason') === 'save') msg('로그인하면 방금 본 결과가 내 기록에 저장돼요.', 'info');
-    else if (params.get('reason') === 'bye') msg('회원 탈퇴가 완료되었어요. 그동안 이용해 주셔서 감사합니다.', 'info');
+    else if (params.get('reason') === 'bye') msg('계정이 삭제되었어요. 그동안 이용해 주셔서 감사합니다.', 'info');
     else if (params.get('reason') === 'logout') msg('로그아웃되었어요.', 'info');
     document.querySelectorAll('[data-provider]').forEach(b => b.addEventListener('click', async () => {
       document.querySelectorAll('[data-provider]').forEach(x => x.disabled = true);
@@ -133,7 +133,7 @@
   if (FM.hasConsent(profile)){ location.replace(next); return; }
 
   show('#step-consent');
-  $('#c-name').textContent = (profile && profile.nickname) || '회원';
+  $('#c-name').textContent = (profile && profile.nickname) || '고객';
   const reqs = [...document.querySelectorAll('.c-req')];
   const phoneDigits = () => { let d = $('#c-phone').value.replace(/\D/g, ''); if (d.startsWith('82')) d = '0' + d.slice(2); return d; };
   const phoneOk = () => /^01\d{8,9}$/.test(phoneDigits());
@@ -157,8 +157,8 @@
     const m = $('#consent-msg');
     if (!noArmed){
       noArmed = true;
-      m.textContent = '동의하지 않으면 가입이 취소되고, 방금 받은 계정 정보(닉네임·프로필 사진)는 바로 삭제돼요. 한 번 더 누르면 취소됩니다.';
-      m.hidden = false; $('#c-no').textContent = '가입 취소 확인';
+      m.textContent = '동의하지 않으면 로그인이 취소되고, 방금 받은 계정 정보(닉네임·프로필 사진)는 바로 삭제돼요. 한 번 더 누르면 취소됩니다.';
+      m.hidden = false; $('#c-no').textContent = '로그인 취소 확인';
       return;
     }
     $('#c-no').disabled = true;

@@ -1284,7 +1284,7 @@ let pendingItem = null;
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-save]'); if (!b) return;
   const item = saveItemFrom(b); if (!item) return;
-  if (!window.FM || !window.FM.ok){ toast('회원 기능을 불러오지 못했어요. 새로고침해 주세요.'); return; }
+  if (!window.FM || !window.FM.ok){ toast('로그인 기능을 불러오지 못했어요. 새로고침해 주세요.'); return; }
   const session = await window.FM.getSession();
   if (session){ doSave(item, b); return; }
   pendingItem = item;

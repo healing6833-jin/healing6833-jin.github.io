@@ -19,11 +19,11 @@
   <a class="back" href="/#experience">무료 체험하러 가기 →</a>
 </header>
 
-<p class="my-loading" id="loading">회원 정보를 확인하는 중…</p>
+<p class="my-loading" id="loading">로그인 정보를 확인하는 중…</p>
 
 <div class="my-wrap" id="app" hidden>
   <aside class="my-side">
-    <div class="my-who"><span id="who-pic"></span><div><b id="who-name">회원</b><small id="who-since"></small></div></div>
+    <div class="my-who"><span id="who-pic"></span><div><b id="who-name">고객</b><small id="who-since"></small></div></div>
     <nav class="my-menu" aria-label="마이페이지 메뉴">
       <a href="#profile"><span class="num">1</span>나의 프로필</a>
       <a href="#cards"><span class="num">2</span>나의 향기카드</a>
@@ -32,7 +32,7 @@
       <a href="#recommend"><span class="num">5</span>맞춤 에센셜오일 추천</a>
       <a href="#bookings"><span class="num">6</span>상담 신청·예약 내역</a>
       <a href="#classes"><span class="num">7</span>클래스 참여 기록</a>
-      <a href="#account"><span class="num">8</span>회원정보 관리</a>
+      <a href="#account"><span class="num">8</span>내 정보 관리</a>
       <button type="button" id="logout"><span class="num">9</span>로그아웃</button>
     </nav>
   </aside>
@@ -74,7 +74,7 @@
     </section>
 
     <section class="my-sec" id="account">
-      <h2><small>08</small>회원정보 관리</h2>
+      <h2><small>08</small>내 정보 관리</h2>
       <form class="my-form" id="nick-form">
         <label>닉네임 <input id="nick" maxlength="40" required></label>
         <div class="my-row"><button class="btn btn-dark btn-sm" type="submit">닉네임 저장</button><span id="nick-msg" class="fine" role="status"></span></div>
@@ -93,11 +93,11 @@
       <dl class="my-dl" id="consent-dl"></dl>
 
       <div class="my-danger">
-        <h3>회원 탈퇴</h3>
-        <p>탈퇴하면 프로필, 저장한 향기카드·진단 결과·리포트·상담 내역 연결이 <b>바로 삭제되며 되돌릴 수 없어요.</b> (상담 신청서 원본은 개인정보 처리방침에 따라 상담 종료 후 1년 이내 파기)</p>
+        <h3>계정 삭제</h3>
+        <p>계정을 삭제하면 프로필, 저장한 향기카드·진단 결과·리포트·상담 내역 연결이 <b>바로 삭제되며 되돌릴 수 없어요.</b> (상담 신청서 원본은 개인정보 처리방침에 따라 상담 종료 후 1년 이내 파기)</p>
         <div class="my-form">
-          <label>확인을 위해 <b>탈퇴</b>라고 입력해 주세요 <input id="bye-word" autocomplete="off"></label>
-          <div class="my-row"><button class="btn btn-danger btn-sm" type="button" id="bye" disabled>회원 탈퇴</button><span id="bye-msg" class="fine" role="status"></span></div>
+          <label>확인을 위해 <b>삭제</b>라고 입력해 주세요 <input id="bye-word" autocomplete="off"></label>
+          <div class="my-row"><button class="btn btn-danger btn-sm" type="button" id="bye" disabled>계정 삭제</button><span id="bye-msg" class="fine" role="status"></span></div>
         </div>
       </div>
     </section>
@@ -121,7 +121,7 @@
   function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
   const goLogin = () => location.replace(FM.loginUrl('/mypage.html' + location.hash));
 
-  if (!FM.ok){ $('#loading').textContent = '회원 기능을 불러오지 못했어요. 새로고침해 주세요.'; return; }
+  if (!FM.ok){ $('#loading').textContent = '로그인 기능을 불러오지 못했어요. 새로고침해 주세요.'; return; }
   await FM.ready;
   // 서버에서 다시 확인한 로그인 정보만 믿음 (로그인 안 했으면 로그인 화면으로)
   const user = await FM.getUser();
@@ -135,8 +135,8 @@
 
   /* 1. 프로필 */
   function renderProfile(p){
-    $('#who-name').textContent = p.nickname || '회원';
-    $('#who-since').textContent = day(p.created_at) + ' 가입';
+    $('#who-name').textContent = p.nickname || '고객';
+    $('#who-since').textContent = day(p.created_at) + ' 첫 로그인';
     $('#who-pic').outerHTML = p.avatar_url
       ? `<img id="who-pic" src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer">`
       : `<span id="who-pic" class="ph">🌿</span>`;
@@ -145,7 +145,7 @@
       <dt>닉네임</dt><dd>${esc(p.nickname || '-')}</dd>
       <dt>이메일</dt><dd>${esc(p.email || '수집하지 않음')}</dd>
       <dt>로그인 방법</dt><dd>${esc(ways || '-')}</dd>
-      <dt>가입일</dt><dd>${day(p.created_at)}</dd>`;
+      <dt>첫 로그인</dt><dd>${day(p.created_at)}</dd>`;
     $('#nick').value = p.nickname || '';
   }
   renderProfile(profile);
@@ -241,10 +241,10 @@
     const { data } = await sb.from('consultation_bookings').select('*').order('requested_at', { ascending:false });
     $('#bookings-body').innerHTML = data && data.length
       ? `<div class="my-list">${data.map(b => `<div class="my-item"><div class="body"><b>${esc(b.booking_type || '상담 신청')}</b> <span class="badge" style="background:#1D2147">${esc(b.booking_status)}</span><br><span class="meta">${dayTime(b.requested_at)} 신청</span></div></div>`).join('')}</div>`
-      : `<div class="my-empty">회원 계정으로 연결된 상담 신청 내역이 없어요.<br><small>신청서에 적은 번호를 아래 ‘회원정보 관리’에 넣으면 신청 내역이 자동으로 연결돼요.</small><br><a href="/#contact">상담 예약 문의하기 →</a></div>`;
+      : `<div class="my-empty">로그인한 계정으로 연결된 상담 신청 내역이 없어요.<br><small>신청서에 적은 번호를 아래 ‘내 정보 관리’에 넣으면 신청 내역이 자동으로 연결돼요.</small><br><a href="/#contact">상담 예약 문의하기 →</a></div>`;
   })();
 
-  /* 8. 회원정보 관리 */
+  /* 8. 내 정보 관리 */
   $('#nick-form').addEventListener('submit', async e => {
     e.preventDefault();
     const v = $('#nick').value.trim(); if (!v) return;
@@ -299,11 +299,11 @@
   $('#consent-dl').innerHTML = `<dt>이용약관</dt><dd>${dayTime(profile.agreed_terms_at)} 동의 · <a href="/terms.html">보기</a></dd>
     <dt>개인정보 수집·이용</dt><dd>${dayTime(profile.agreed_privacy_at)} 동의 · <a href="/privacy.html">보기</a></dd>`;
 
-  $('#bye-word').addEventListener('input', e => { $('#bye').disabled = e.target.value.trim() !== '탈퇴'; });
+  $('#bye-word').addEventListener('input', e => { $('#bye').disabled = e.target.value.trim() !== '삭제'; });
   $('#bye').addEventListener('click', async () => {
     $('#bye').disabled = true; $('#bye-msg').textContent = '처리 중…';
     const { error } = await sb.rpc('delete_my_account');
-    if (error){ $('#bye-msg').textContent = '탈퇴 처리에 실패했어요. 문의해 주세요.'; $('#bye').disabled = false; return; }
+    if (error){ $('#bye-msg').textContent = '계정 삭제에 실패했어요. 문의해 주세요.'; $('#bye').disabled = false; return; }
     await FM.signOut();
     location.replace('/login.html?reason=bye');
   });

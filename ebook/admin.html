@@ -83,7 +83,7 @@
     </section>`;
 
   const { data: members, error: mErr } = await sb.rpc("admin_list_members");
-  const name = (m) => `${m.nickname || "(닉네임 없음)"}${m.email ? " · " + m.email : ""} · ${m.provider || ""} · ${day(m.created_at)} 가입`;
+  const name = (m) => `${m.nickname || "(닉네임 없음)"}${m.email ? " · " + m.email : ""} · ${m.provider || ""} · ${day(m.created_at)} 첫 로그인`;
   const { data: applicants, error: aErr } = await sb.rpc("admin_list_applicants");
   const apName = (a) => `${a.name || "(이름 없음)"} · 끝번호 ${a.phone4 || "없음"} · ${a.program || ""} · ${day(a.submitted_at)} 신청`;
   const apById = Object.fromEntries((applicants || []).map((a) => [String(a.id), a]));
@@ -94,7 +94,7 @@
     const aps = (applicants || []).filter((a) => !q || (a.name || "").includes(q));
     const group = (t, h) => h ? `<optgroup label="${t}">${h}</optgroup>` : "";
     $("#member").innerHTML = group("신청하신 분 (로그인 안 함)", aps.map((a) => `<option value="a:${a.id}">${esc(apName(a))}</option>`).join(""))
-      + group("로그인한 회원", list.map((m) => `<option value="u:${m.id}">${esc(name(m))}</option>`).join(""));
+      + group("로그인한 고객", list.map((m) => `<option value="u:${m.id}">${esc(name(m))}</option>`).join(""));
   }
   fillMembers("");
   if (mErr || aErr) $("#msg").textContent = "받을 분 목록을 불러오지 못했어요: " + (mErr || aErr).message;

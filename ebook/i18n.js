@@ -38,7 +38,7 @@
       logTitle: "[{T}] {N} 님의 독서 기록", logTitleNoName: "[{T}] 독서 기록",
       library: "내 서재", savedHere: "이 기기에 저장됨", offlineNow: "오프라인으로 보는 중",
       appTitle: "나의 운세 다이어리", loginLead: "구매하신 프리미엄 리포트를 전자책으로 볼 수 있어요. 리포트를 받은 카카오·구글 계정으로 로그인해 주세요.",
-      loginBtn: "로그인하기", sampleBtn: "샘플 리포트 둘러보기", loginNote: "리포트는 회원 본인만 볼 수 있습니다. 한 번 열어 두면 인터넷이 없어도 다시 볼 수 있어요.",
+      loginBtn: "로그인하기", sampleBtn: "샘플 리포트 둘러보기", loginNote: "리포트는 본인만 볼 수 있습니다. 한 번 열어 두면 인터넷이 없어도 다시 볼 수 있어요.",
       needNet: "인터넷 연결이 필요해요", needNetLead: "이 기기에서 아직 리포트를 받은 적이 없어요. 인터넷에 연결된 상태에서 한 번만 열어 주시면, 그다음부터는 연결 없이도 볼 수 있습니다.",
       retry: "다시 시도", mypage: "마이페이지", shelfOnline: "받은 리포트가 이 기기에 저장되어 인터넷 없이도 열립니다.", shelfOffline: "지금은 오프라인이에요. 저장된 리포트를 볼 수 있습니다.",
       tapToGet: "누르면 받아서 엽니다", getLater: "인터넷 연결 후 받을 수 있어요", until: "{d}까지",
