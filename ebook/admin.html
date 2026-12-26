@@ -131,7 +131,7 @@
   });
 
   async function loadList() {
-    const { data, error } = await sb.from("premium_reports").select("id,user_id,consult_request_id,title,version,created_at,updated_at,expires_at").order("created_at", { ascending: false });
+    const { data, error } = await sb.from("premium_reports").select("id,user_id,consult_request_id,title,version,created_at,updated_at,expires_at,published").order("created_at", { ascending: false });
     if (error) { $("#list").innerHTML = `<tr><td colspan="5">${esc(error.message)}</td></tr>`; return; }
     const { data: lk } = await sb.rpc("admin_report_links");
     links = Object.fromEntries((lk || []).map((l) => [l.report_id, l]));
@@ -139,12 +139,26 @@
     $("#list").innerHTML = data.length ? data.map((r) => `<tr>
       <td>${esc(who(r))}</td>
       <td>${esc(r.title)}</td>
-      <td>${day(r.created_at)}<br><small>${r.version}판${links[r.id] ? (links[r.id].open_count ? ` · 링크로 ${links[r.id].open_count}번 열림` : " · 링크 아직 안 열림") : ""}</small></td>
-      <td>${r.expires_at ? day(r.expires_at) : "없음"}</td>
-      <td><div class="act">${links[r.id] ? `<button data-link="${r.id}">링크 복사</button>` : ""}<button data-replace="${r.id}">새 판으로 교체</button><button class="del" data-del="${r.id}">회수</button></div></td></tr>`).join("")
+      <td>${day(r.created_at)}<br><small>${r.version}판${r.published && links[r.id] ? (links[r.id].open_count ? ` · 링크로 ${links[r.id].open_count}번 열림` : " · 링크 아직 안 열림") : ""}</small></td>
+      <td>${!r.published ? "<b>승인 대기</b>" : r.expires_at ? day(r.expires_at) : "없음"}</td>
+      <td><div class="act">${!r.published ? `<button data-approve="${r.id}">기한 정하고 발급</button>` : links[r.id] ? `<button data-link="${r.id}">링크 복사</button>` : ""}<button data-replace="${r.id}">새 판으로 교체</button><button class="del" data-del="${r.id}">회수</button></div></td></tr>`).join("")
       : '<tr><td colspan="5">아직 발급한 리포트가 없어요.</td></tr>';
   }
   loadList();
+  function today() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }   // 한국 날짜
+
+  // 승인 대기 리포트: 열람 기한을 정해야 고객에게 보임
+  async function approve(id) {
+    const d = (prompt("열람 기한을 적어 주세요. (예: 2027-12-31)") || "").trim();
+    if (!d) return;
+    const t = new Date(d + "T00:00:00Z");
+    if (!/^20\d\d-\d\d-\d\d$/.test(d) || isNaN(t) || t.toISOString().slice(0, 10) !== d) return alert("날짜를 읽지 못했어요. 2027-12-31처럼 적어 주세요.");
+    if (d < today()) return alert("이미 지난 날짜예요. 다시 정해 주세요.");
+    if (!confirm(`${d}까지로 발급할까요?\n\n로그인한 고객에게는 도착 알림톡이 바로 나가요. 로그인하지 않은 고객은 ‘링크 복사’로 직접 보내 주세요.`)) return;
+    const { data, error } = await sb.from("premium_reports").update({ published: true, expires_at: new Date(d + "T23:59:59+09:00").toISOString() }).eq("id", id).eq("published", false).select("id");
+    alert(error ? "발급하지 못했어요: " + error.message : data.length ? "발급했어요." : "이미 발급된 리포트예요.");
+    loadList();
+  }
 
   $("#issue").addEventListener("click", async () => {
     const msg = $("#msg"); msg.className = "msg";
@@ -152,13 +166,16 @@
     if (!uid) return (msg.className = "msg err", msg.textContent = "받을 분을 골라 주세요.");
     if (!book) return (msg.className = "msg err", msg.textContent = "리포트 파일을 올려 주세요.");
     if (!title) return (msg.className = "msg err", msg.textContent = "제목을 적어 주세요.");
+    if (!$("#exp").value) return (msg.className = "msg err", msg.textContent = "열람 기한을 정해 주세요.");
+    if ($("#exp").value < today()) return (msg.className = "msg err", msg.textContent = "이미 지난 날짜예요. 열람 기한을 다시 정해 주세요.");
     if (issuing) return;                                   // 연달아 눌러도 한 번만
     issuing = true; $("#issue").disabled = true;
     const fail = (t) => { msg.className = "msg err"; msg.textContent = t; };
     try {
       const who = (isAp ? (apById[uid] || {}).name : (byId[uid] || {}).nickname) || "선택한 분", expDay = $("#exp").value;
-      const { data: had, error: hErr } = await sb.from("premium_reports").select("id,created_at").eq(isAp ? "consult_request_id" : "user_id", isAp ? +uid : uid).eq("title", title);
+      const { data: had, error: hErr } = await sb.from("premium_reports").select("id,created_at,published").eq(isAp ? "consult_request_id" : "user_id", isAp ? +uid : uid).eq("title", title);
       if (hErr) return fail("이미 발급했는지 확인하지 못해 멈췄어요. 잠시 뒤 다시 눌러 주세요: " + hErr.message);
+      if (had.some((x) => !x.published)) return fail(`${who} 님의 「${title}」은 승인 대기 중이에요. 아래 목록의 ‘기한 정하고 발급’을 누르거나 텔레그램에서 승인해 주세요.`);
       if (had.length) return fail(`${who} 님에게 「${title}」을 이미 발급했어요(${day(had[0].created_at)}). 내용을 바꾸려면 아래 목록의 ‘새 판으로 교체’를 눌러 주세요.`);
       if (!confirm(`${who} 님에게 「${title}」을 발급할까요?\n\n리포트 주인: ${book.owner || "(이름 없음)"}\n열람 기한: ${expDay || "없음"}\n${isAp ? "고객에게 자동으로 나가는 것은 없어요. 링크가 든 문자가 대표님 텔레그램으로 가니 복사해서 보내 주세요." : "발급하면 고객에게 도착 알림톡이 바로 나갑니다. 링크가 든 문자도 대표님 텔레그램으로 가요."}`)) return;
       const exp = expDay ? new Date(expDay + "T23:59:59+09:00").toISOString() : null;
@@ -179,6 +196,7 @@
       catch (x) { prompt("아래 주소를 복사해 주세요", u); }
       return;
     }
+    if (e.target.dataset.approve) return approve(e.target.dataset.approve);
     const del = e.target.dataset.del, rep = e.target.dataset.replace;
     if (del) {
       if (!confirm("이 리포트를 회수할까요? 고객 기기에 저장된 내용도 다음 연결 때 지워집니다.")) return;
